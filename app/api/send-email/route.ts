@@ -14,8 +14,18 @@ export async function POST(request: NextRequest) {
 
     const resend = new Resend(apiKey);
 
-    const { type, name, email, company, message, date, time } =
-      await request.json();
+    const {
+      type,
+      name,
+      email,
+      company,
+      website,
+      budget,
+      timeline,
+      message,
+      date,
+      time,
+    } = await request.json();
 
     if (!name || !email) {
       return NextResponse.json(
@@ -23,6 +33,19 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    const escapeHtml = (value: unknown) =>
+      String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const asText = (value: unknown) =>
+      escapeHtml(value).replace(/\n/g, '<br>');
+
+    const safeName = String(name).replace(/[\r\n]/g, ' ').slice(0, 120);
 
     const toEmail = process.env.TO_EMAIL || 'contatoheloisaromao@gmail.com';
     const fromEmail =
@@ -32,7 +55,7 @@ export async function POST(request: NextRequest) {
     let emailHtml: string;
 
     if (type === 'booking') {
-      subject = `New Booking Request from ${name}`;
+      subject = `New Booking Request from ${safeName}`;
       emailHtml = `
         <!DOCTYPE html>
         <html>
@@ -43,11 +66,11 @@ export async function POST(request: NextRequest) {
         <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
           <h2 style="color: #6366f1;">📅 New Booking Request</h2>
           <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
-            ${date ? `<p><strong>Date:</strong> ${date}</p>` : ''}
-            ${time ? `<p><strong>Time:</strong> ${time}</p>` : ''}
-            ${message ? `<p><strong>Message:</strong><br>${message.replace(/\n/g, '<br>')}</p>` : ''}
+            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+            <p><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>
+            ${date ? `<p><strong>Date:</strong> ${escapeHtml(date)}</p>` : ''}
+            ${time ? `<p><strong>Time:</strong> ${escapeHtml(time)}</p>` : ''}
+            ${message ? `<p><strong>Message:</strong><br>${asText(message)}</p>` : ''}
           </div>
           <p style="color: #666; font-size: 14px; margin-top: 30px;">
             This booking request was submitted from the Modulr website.
@@ -56,7 +79,10 @@ export async function POST(request: NextRequest) {
         </html>
       `;
     } else {
-      subject = `New Contact Form Submission from ${name}`;
+      const isAudit = Boolean(website || budget || timeline);
+      subject = isAudit
+        ? `Free website audit request from ${safeName}`
+        : `New Contact Form Submission from ${safeName}`;
       emailHtml = `
         <!DOCTYPE html>
         <html>
@@ -65,15 +91,22 @@ export async function POST(request: NextRequest) {
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
         </head>
         <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <h2 style="color: #6366f1;">✉️ New Contact Form Submission</h2>
+          <h2 style="color: #6366f1;">${isAudit ? 'Free website audit request' : 'New Contact Form Submission'}</h2>
           <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <p><strong>Name:</strong> ${name}</p>
-            <p><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
-            ${company ? `<p><strong>Company:</strong> ${company}</p>` : ''}
-            ${message ? `<p><strong>Message:</strong><br>${message.replace(/\n/g, '<br>')}</p>` : ''}
+            <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+            <p><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></p>
+            ${company ? `<p><strong>Company:</strong> ${escapeHtml(company)}</p>` : ''}
+            ${website ? `<p><strong>Website:</strong> ${escapeHtml(website)}</p>` : ''}
+            ${budget ? `<p><strong>Budget:</strong> ${escapeHtml(budget)}</p>` : ''}
+            ${timeline ? `<p><strong>Timeline:</strong> ${escapeHtml(timeline)}</p>` : ''}
+            ${message ? `<p><strong>Message:</strong><br>${asText(message)}</p>` : ''}
           </div>
           <p style="color: #666; font-size: 14px; margin-top: 30px;">
-            This message was submitted from the Modulr website contact form.
+            ${
+              isAudit
+                ? 'This audit request was submitted from the Modulr website. Reply by email. No call was requested.'
+                : 'This message was submitted from the Modulr website contact form.'
+            }
           </p>
         </body>
         </html>
