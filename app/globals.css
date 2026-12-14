@@ -582,9 +582,11 @@ section {
 .project-card {
     background: var(--color-surface);
     border-radius: var(--border-radius-lg);
-    overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.05);
     transition: var(--transition);
+    padding: var(--spacing-md);
+    display: flex;
+    flex-direction: column;
 }
 
 .project-card:hover {
@@ -592,604 +594,8 @@ section {
     box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
 }
 
-.project-image {
-    transition: transform 0.3s ease;
-}
-
-.project-image {
-    position: relative;
-    width: 100%;
-    height: 280px;
-    overflow: hidden;
-}
-
-/* ============================================
-   Device Mockups
-   ============================================ */
-
-.device-mockup {
-    width: 100%;
-    height: 100%;
-    padding: 12px;
-    background: var(--color-bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.browser-frame {
-    width: 100%;
-    height: 100%;
-    background: #1e1e1e;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-
-.browser-bar {
-    height: 32px;
-    background: #2d2d2d;
-    display: flex;
-    align-items: center;
-    padding: 0 12px;
-    gap: 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.browser-dots {
-    display: flex;
-    gap: 6px;
-}
-
-.browser-dots span {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #3d3d3d;
-}
-
-.browser-dots span:nth-child(1) {
-    background: #ff5f57;
-}
-
-.browser-dots span:nth-child(2) {
-    background: #ffbd2e;
-}
-
-.browser-dots span:nth-child(3) {
-    background: #28ca42;
-}
-
-.browser-url {
-    flex: 1;
-    height: 20px;
-    background: #1a1a1a;
-    border-radius: 4px;
-    margin-left: 8px;
-    font-size: 10px;
-    color: var(--color-text-secondary);
-    display: flex;
-    align-items: center;
-    padding: 0 8px;
-    font-family: 'SF Mono', Monaco, monospace;
-}
-
-.browser-content {
-    height: calc(100% - 32px);
-    overflow: hidden;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-}
-
-.website-preview {
-    width: 100%;
-    height: 100%;
-    border: none;
-    background: #f5f5f5;
-    display: block;
-    overflow: hidden;
-    position: relative;
-    pointer-events: none;
-    clip-path: inset(40px 0 0 0);
-}
-
-/* Scale down the iframe to show full page preview - adjust scale for better view */
-.website-preview {
-    transform: scale(0.28) translateY(-140px);
-    transform-origin: top left;
-    width: 357.14%;
-    height: 357.14%;
-    min-width: 100%;
-    min-height: 100%;
-}
-
-/* Enable interaction on hover */
-.project-card:hover .website-preview {
-    pointer-events: auto;
-    cursor: pointer;
-}
-
-/* Loading state */
-.website-preview[src] {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-    background-size: 200% 100%;
-    animation: loading 1.5s infinite;
-}
-
-@keyframes loading {
-    0% {
-        background-position: 200% 0;
-    }
-    100% {
-        background-position: -200% 0;
-    }
-}
-
-/* TryFlowly Mockup */
-.project-mockup-1 {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.project-mockup-1 .mockup-header {
-    height: 60px;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.project-mockup-1 .mockup-logo-text {
-    font-size: 18px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.95);
-    letter-spacing: -0.5px;
-}
-
-.project-mockup-1 .mockup-nav {
-    display: flex;
-    gap: 20px;
-}
-
-.project-mockup-1 .mockup-nav span {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.8);
-    padding: 4px 0;
-}
-
-.project-mockup-1 .mockup-hero {
-    padding: 50px 20px 30px;
-    text-align: center;
-}
-
-.project-mockup-1 .mockup-badge {
-    display: inline-block;
-    padding: 4px 12px;
-    background: rgba(255, 59, 48, 0.9);
-    color: white;
-    border-radius: 12px;
-    font-size: 10px;
-    font-weight: 600;
-    margin-bottom: 16px;
-    letter-spacing: 0.5px;
-}
-
-.project-mockup-1 .mockup-title-large {
-    width: 220px;
-    height: 28px;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 4px;
-    margin: 0 auto 12px;
-}
-
-.project-mockup-1 .mockup-subtitle {
-    width: 260px;
-    height: 16px;
-    background: rgba(255, 255, 255, 0.7);
-    border-radius: 4px;
-    margin: 0 auto 20px;
-}
-
-.project-mockup-1 .mockup-button {
-    display: inline-block;
-    width: 140px;
-    height: 36px;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 20px;
-    margin: 0 auto;
-}
-
-.project-mockup-1 .mockup-instructor-preview {
-    padding: 20px;
-}
-
-.project-mockup-1 .mockup-instructor-card {
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(10px);
-    border-radius: 12px;
-    padding: 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.project-mockup-1 .mockup-avatar {
-    width: 50px;
-    height: 50px;
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.project-mockup-1 .mockup-instructor-info {
-    flex: 1;
-}
-
-.project-mockup-1 .mockup-name {
-    width: 100px;
-    height: 14px;
-    background: rgba(255, 255, 255, 0.8);
-    border-radius: 3px;
-    margin-bottom: 6px;
-}
-
-.project-mockup-1 .mockup-specialty {
-    width: 80px;
-    height: 12px;
-    background: rgba(255, 255, 255, 0.5);
-    border-radius: 3px;
-}
-
-/* Dalmatian Rescue Mockup */
-.project-mockup-2 {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-}
-
-.project-mockup-2 .mockup-header {
-    height: 70px;
-    background: rgba(255, 255, 255, 0.15);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.project-mockup-2 .mockup-logo-text {
-    font-size: 16px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.95);
-    letter-spacing: 1px;
-}
-
-.project-mockup-2 .mockup-nav {
-    display: flex;
-    gap: 16px;
-}
-
-.project-mockup-2 .mockup-nav span {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.8);
-    padding: 4px 0;
-}
-
-.project-mockup-2 .mockup-hero {
-    padding: 40px 20px 20px;
-    text-align: center;
-}
-
-.project-mockup-2 .mockup-title-large {
-    width: 200px;
-    height: 24px;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 4px;
-    margin: 0 auto 10px;
-}
-
-.project-mockup-2 .mockup-subtitle {
-    width: 240px;
-    height: 14px;
-    background: rgba(255, 255, 255, 0.7);
-    border-radius: 4px;
-    margin: 0 auto;
-}
-
-.project-mockup-2 .mockup-dogs-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    padding: 20px;
-}
-
-.project-mockup-2 .mockup-dog-card {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 12px;
-    overflow: hidden;
-    padding: 12px;
-}
-
-.project-mockup-2 .mockup-dog-image {
-    width: 100%;
-    height: 70px;
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 8px;
-    margin-bottom: 8px;
-    position: relative;
-    overflow: hidden;
-}
-
-.project-mockup-2 .mockup-dog-image::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 40px;
-    height: 40px;
-    background: rgba(255, 255, 255, 0.4);
-    border-radius: 50%;
-}
-
-.project-mockup-2 .mockup-dog-name {
-    width: 60px;
-    height: 12px;
-    background: rgba(255, 255, 255, 0.6);
-    border-radius: 3px;
-    margin: 0 auto;
-}
-
-/* FosterFi Mockup */
-.project-mockup-3 {
-    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-}
-
-.project-mockup-3 .mockup-header {
-    height: 60px;
-    background: rgba(255, 255, 255, 0.1);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.project-mockup-3 .mockup-logo-text {
-    font-size: 18px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.95);
-    letter-spacing: -0.5px;
-}
-
-.project-mockup-3 .mockup-nav {
-    display: flex;
-    gap: 16px;
-}
-
-.project-mockup-3 .mockup-nav span {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.8);
-    padding: 4px 0;
-}
-
-.project-mockup-3 .mockup-hero {
-    padding: 40px 20px 20px;
-    text-align: center;
-}
-
-.project-mockup-3 .mockup-title-large {
-    width: 200px;
-    height: 24px;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 4px;
-    margin: 0 auto 10px;
-}
-
-.project-mockup-3 .mockup-subtitle {
-    width: 240px;
-    height: 14px;
-    background: rgba(255, 255, 255, 0.7);
-    border-radius: 4px;
-    margin: 0 auto;
-}
-
-.project-mockup-3 .mockup-features {
-    display: flex;
-    gap: 10px;
-    padding: 20px;
-}
-
-.project-mockup-3 .mockup-feature {
-    flex: 1;
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(5px);
-    border-radius: 8px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.project-mockup-3 .mockup-feature-icon {
-    width: 32px;
-    height: 32px;
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 6px;
-    margin: 0 auto;
-}
-
-.project-mockup-3 .mockup-feature-text {
-    width: 100%;
-    height: 10px;
-    background: rgba(255, 255, 255, 0.4);
-    border-radius: 3px;
-}
-
-/* CJS Tax Mockup */
-.project-mockup-4 {
-    background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
-}
-
-.project-mockup-4 .mockup-header {
-    height: 60px;
-    background: rgba(255, 255, 255, 0.1);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.project-mockup-4 .mockup-logo-text {
-    font-size: 18px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.95);
-    letter-spacing: -0.5px;
-}
-
-.project-mockup-4 .mockup-nav {
-    display: flex;
-    gap: 16px;
-}
-
-.project-mockup-4 .mockup-nav span {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.8);
-    padding: 4px 0;
-}
-
-.project-mockup-4 .mockup-hero {
-    padding: 40px 20px 20px;
-    text-align: center;
-}
-
-.project-mockup-4 .mockup-title-large {
-    width: 180px;
-    height: 24px;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 4px;
-    margin: 0 auto 10px;
-}
-
-.project-mockup-4 .mockup-subtitle {
-    width: 220px;
-    height: 14px;
-    background: rgba(255, 255, 255, 0.7);
-    border-radius: 4px;
-    margin: 0 auto;
-}
-
-.project-mockup-4 .mockup-services {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    padding: 20px;
-}
-
-.project-mockup-4 .mockup-service {
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(5px);
-    border-radius: 8px;
-    padding: 14px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.project-mockup-4 .mockup-service-icon {
-    width: 40px;
-    height: 40px;
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 8px;
-    flex-shrink: 0;
-}
-
-.project-mockup-4 .mockup-service-title {
-    flex: 1;
-    height: 14px;
-    background: rgba(255, 255, 255, 0.5);
-    border-radius: 3px;
-}
-
-/* Mockup Elements */
-.mockup-header,
-.mockup-body {
-    width: 100%;
-}
-
-.mockup-hero {
-    margin-bottom: 20px;
-}
-
-.mockup-logo-text {
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.95);
-}
-
-.mockup-title-large,
-.mockup-subtitle,
-.mockup-name,
-.mockup-specialty,
-.mockup-dog-name,
-.mockup-feature-text,
-.mockup-service-title {
-    animation: shimmer 2s infinite;
-}
-
-@keyframes shimmer {
-    0%, 100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.7;
-    }
-}
-
-.project-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.8);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-sm);
-    opacity: 0;
-    transition: var(--transition);
-}
-
-.project-card:hover .project-overlay {
-    opacity: 1;
-}
-
-.project-category {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-accent);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-}
-
-.project-link {
-    color: var(--color-text);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 1.1rem;
-    transition: var(--transition-fast);
-}
-
-.project-link:hover {
-    color: var(--color-accent);
-    transform: translateX(4px);
-}
-
 .project-info {
-    padding: var(--spacing-md);
+    padding: 0;
 }
 
 .project-info h3 {
@@ -1203,6 +609,41 @@ section {
     color: var(--color-text-secondary);
     line-height: 1.7;
 }
+
+.project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: var(--spacing-sm) 0 0;
+    padding: 0;
+}
+
+.project-tag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    border-radius: 999px;
+    padding: 0.3rem 0.65rem;
+}
+
+.project-site-link {
+    display: inline-block;
+    margin-top: var(--spacing-md);
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    width: fit-content;
+}
+
+.project-site-link:hover {
+    color: var(--color-text);
+}
+
 
 /* ============================================
    Process Section
@@ -1799,10 +1240,6 @@ section {
         height: 28px;
     }
     
-    .project-image {
-        height: 240px;
-    }
-    
     .process-steps {
         grid-template-columns: 1fr;
     }
@@ -1924,10 +1361,6 @@ section {
     .step-icon svg {
         width: 32px;
         height: 32px;
-    }
-    
-    .project-image {
-        height: 200px;
     }
     
     .btn {
@@ -2088,7 +1521,7 @@ section {
 
 .polish-block {
     max-width: 980px;
-    margin: var(--spacing-xl) auto 0;
+    margin: 0 auto;
     text-align: center;
 }
 
@@ -2151,51 +1584,6 @@ section {
     color: var(--color-text-secondary);
     font-size: 1rem;
     line-height: 1.7;
-}
-
-/* Static portfolio stills. Swap the markup for an <img> if a screenshot is added later. */
-.static-shot {
-    height: calc(100% - 32px);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: 0.35rem;
-    padding: 1.25rem 1.1rem 1.1rem;
-    color: #fff;
-    text-align: left;
-}
-
-.static-shot-tryflowly {
-    background:
-        radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.28), transparent 46%),
-        linear-gradient(155deg, #4f46e5 0%, #7c3aed 48%, #db2777 100%);
-}
-
-.static-shot-fosterfi {
-    background:
-        radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, 0.22), transparent 42%),
-        linear-gradient(160deg, #115e59 0%, #0f766e 46%, #34d399 140%);
-}
-
-.static-shot-kicker {
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    opacity: 0.85;
-}
-
-.static-shot-title {
-    font-size: 1.65rem;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-}
-
-.static-shot-detail {
-    font-size: 0.85rem;
-    line-height: 1.4;
-    max-width: 16rem;
-    opacity: 0.92;
 }
 
 @media (max-width: 1040px) {

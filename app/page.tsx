@@ -20,6 +20,36 @@ const audiences = [
   },
 ];
 
+// Link a project only when its public site actually loads.
+const projects: {
+  title: string;
+  description: string;
+  tags: string[];
+  href?: string;
+  linkLabel?: string;
+}[] = [
+  {
+    title: 'TryFlowly',
+    description:
+      'Live Pilates & Yoga platform connecting students with world-class instructors. Features real-time classes, instructor profiles, and seamless booking system for wellness transformation.',
+    tags: ['Web App', 'Pilates & Yoga'],
+  },
+  {
+    title: 'Dalmatian Rescue SoFL',
+    description:
+      'Compassionate animal rescue website featuring adoption process, available dogs, and community resources. Built to help every spotted heart find a loving home.',
+    tags: ['Website', 'Animal Rescue'],
+    href: 'https://www.dalmatianrescue.com/',
+    linkLabel: 'dalmatianrescue.com',
+  },
+  {
+    title: 'FosterFi',
+    description:
+      'Community platform for animal rescue organizations. Streamlines foster networks, tracks expenses, manages donations, and connects volunteers to scale rescue operations.',
+    tags: ['Web App', 'Community'],
+  },
+];
+
 export default function Home() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [contactStatus, setContactStatus] = useState<FormStatus>('idle');
@@ -268,29 +298,6 @@ export default function Home() {
       });
     }
 
-    // --- Project card hover ---
-    document.querySelectorAll('.project-card').forEach((card) => {
-      const image = card.querySelector('.project-image') as HTMLElement | null;
-      let isHovering = false;
-      card.addEventListener('mouseenter', () => {
-        isHovering = true;
-      });
-      card.addEventListener('mousemove', (e: Event) => {
-        const me = e as MouseEvent;
-        if (!isHovering || !image) return;
-        const rect = (card as HTMLElement).getBoundingClientRect();
-        const moveX = (me.clientX - rect.left - rect.width / 2) / 25;
-        const moveY = (me.clientY - rect.top - rect.height / 2) / 25;
-        if (card.classList.contains('visible')) {
-          image.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.05)`;
-        }
-      });
-      card.addEventListener('mouseleave', () => {
-        isHovering = false;
-        if (image) image.style.transform = '';
-      });
-    });
-
     // --- Process step animation ---
     const stepObserver = new IntersectionObserver(
       (entries) => {
@@ -413,6 +420,33 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="polish" aria-labelledby="polish-heading">
+        <div className="container">
+          <div className="polish-block">
+            <h2 id="polish-heading" className="polish-title">Big-brand polish, built for businesses ready to grow</h2>
+            <p>
+              I&apos;ve designed digital experiences for brands like adidas and Estée Lauder. Now I bring that same level of craft to startups, construction companies and small businesses that want a website that brings in leads, not just one that looks nice.
+            </p>
+            <div className="audience-grid">
+              {audiences.map((item) => (
+                <article key={item.title} className="audience-card">
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </article>
+              ))}
+            </div>
+            <div className="audit-cta">
+              <a href="#contact" className="btn btn-primary" onClick={(e) => handleAnchorClick(e, '#contact')}>
+                Get a free website audit
+              </a>
+              <p>
+                Send me your link and I&apos;ll email you a short video showing three ways to get more leads. No calls needed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="trusted" aria-labelledby="trusted-heading">
         <div className="container">
           <div className="section-header">
@@ -444,29 +478,6 @@ export default function Home() {
           <p className="logo-caption">
             Some of this work was done as part of in-house and agency teams.
           </p>
-
-          <div className="polish-block">
-            <h2 className="polish-title">Big-brand polish, built for businesses ready to grow</h2>
-            <p>
-              I&apos;ve designed digital experiences for brands like adidas and Estée Lauder. Now I bring that same level of craft to startups, construction companies and small businesses that want a website that brings in leads, not just one that looks nice.
-            </p>
-            <div className="audience-grid">
-              {audiences.map((item) => (
-                <article key={item.title} className="audience-card">
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </article>
-              ))}
-            </div>
-            <div className="audit-cta">
-              <a href="#contact" className="btn btn-primary" onClick={(e) => handleAnchorClick(e, '#contact')}>
-                Get a free website audit
-              </a>
-              <p>
-                Send me your link and I&apos;ll email you a short video showing three ways to get more leads. No calls needed.
-              </p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -533,92 +544,29 @@ export default function Home() {
             <h2 className="section-title">Featured Projects</h2>
           </div>
           <div className="projects-grid">
-            {/*
-                Static card. tryflowly.us has an expired certificate, tryflowly.com
-                serves a parking page, and https://tryflowly.vercel.app was not
-                deployed (checked Dec 13, 2026). Add a working href here when one exists.
-              */}
-            <div className="project-card">
-              <div className="project-image">
-                <div className="device-mockup">
-                  <div className="browser-frame">
-                    <div className="browser-bar">
-                      <div className="browser-dots">
-                        <span></span><span></span><span></span>
-                      </div>
-                      <div className="browser-url">tryflowly.com</div>
-                    </div>
-                    <div className="static-shot static-shot-tryflowly">
-                      <span className="static-shot-kicker">Web app</span>
-                      <strong className="static-shot-title">TryFlowly</strong>
-                      <span className="static-shot-detail">Live Pilates and yoga classes</span>
-                    </div>
-                  </div>
+            {projects.map((project) => (
+              <article key={project.title} className="project-card">
+                <div className="project-info">
+                  <h3>{project.title}</h3>
+                  <p>{project.description}</p>
+                  <ul className="project-tags">
+                    {project.tags.map((tag) => (
+                      <li key={tag} className="project-tag">{tag}</li>
+                    ))}
+                  </ul>
+                  {project.href && project.linkLabel ? (
+                    <a
+                      href={project.href}
+                      className="project-site-link"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {project.linkLabel}
+                    </a>
+                  ) : null}
                 </div>
-                <div className="project-overlay">
-                  <span className="project-category">Web App</span>
-                </div>
-              </div>
-              <div className="project-info">
-                <h3>TryFlowly</h3>
-                <p>Live Pilates &amp; Yoga platform connecting students with world-class instructors. Features real-time classes, instructor profiles, and seamless booking system for wellness transformation.</p>
-              </div>
-            </div>
-            <div className="project-card">
-              <div className="project-image">
-                <div className="device-mockup">
-                  <div className="browser-frame">
-                    <div className="browser-bar">
-                      <div className="browser-dots">
-                        <span></span><span></span><span></span>
-                      </div>
-                      <div className="browser-url">dalmatianrescue.com</div>
-                    </div>
-                    <iframe
-                      src="https://www.dalmatianrescue.com/"
-                      className="website-preview"
-                      loading="lazy"
-                      title="Dalmatian Rescue Preview"
-                      allow="fullscreen"
-                    ></iframe>
-                  </div>
-                </div>
-                <div className="project-overlay">
-                  <span className="project-category">Website</span>
-                  <a href="https://www.dalmatianrescue.com/" target="_blank" rel="noopener noreferrer" className="project-link">Visit Website →</a>
-                </div>
-              </div>
-              <div className="project-info">
-                <h3>Dalmatian Rescue SoFL</h3>
-                <p>Compassionate animal rescue website featuring adoption process, available dogs, and community resources. Built to help every spotted heart find a loving home.</p>
-              </div>
-            </div>
-            <div className="project-card">
-              <div className="project-image">
-                <div className="device-mockup">
-                  <div className="browser-frame">
-                    <div className="browser-bar">
-                      <div className="browser-dots">
-                        <span></span><span></span><span></span>
-                      </div>
-                      <div className="browser-url">fosterfi.com</div>
-                    </div>
-                    <div className="static-shot static-shot-fosterfi">
-                      <span className="static-shot-kicker">Web app</span>
-                      <strong className="static-shot-title">FosterFi</strong>
-                      <span className="static-shot-detail">Foster networks and rescue tools</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="project-overlay">
-                  <span className="project-category">Web App</span>
-                </div>
-              </div>
-              <div className="project-info">
-                <h3>FosterFi</h3>
-                <p>Community platform for animal rescue organizations. Streamlines foster networks, tracks expenses, manages donations, and connects volunteers to scale rescue operations.</p>
-              </div>
-            </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
