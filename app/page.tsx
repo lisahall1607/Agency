@@ -533,6 +533,17 @@ export default function Home() {
               <p>Comprehensive design systems and component libraries that ensure consistency, speed up development, and scale with your team.</p>
             </div>
           </div>
+          <div className="platform-strip">
+            <p className="platform-lead">We build on the platform that fits you</p>
+            <ul className="platform-badges">
+              <li>Shopify</li>
+              <li>Wix</li>
+              <li>Webflow</li>
+              <li>WordPress</li>
+              <li>Fully custom code</li>
+            </ul>
+            <p className="platform-note">After launch, you can edit your own site.</p>
+          </div>
         </div>
       </section>
 
