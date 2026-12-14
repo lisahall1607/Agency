@@ -7,10 +7,37 @@ const inter = Inter({
   weight: ['300', '400', '500', '600', '700'],
 });
 
+const title =
+  'Modulr — Fort Lauderdale Web Design for Contractors, Startups & Small Businesses';
+const description =
+  'South Florida web design and development for contractors, trades, startups, and small businesses. Fort Lauderdale studio led by Heloisa. Get a free website audit by email. No calls needed.';
+
 export const metadata: Metadata = {
-  title: 'Modulr — Digital Product Agency',
-  description:
-    'Partnering with ambitious startups and established companies to create exceptional digital experiences that drive growth and engagement.',
+  metadataBase: new URL('https://www.modulrus.com'),
+  title,
+  description,
+  applicationName: 'Modulr',
+  authors: [{ name: 'Heloisa', url: 'https://www.modulrus.com' }],
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://www.modulrus.com',
+    siteName: 'Modulr',
+    title,
+    description,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

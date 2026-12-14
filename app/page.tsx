@@ -1,18 +1,60 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
+import { brandLogos, socialLinks } from './brand-logos';
 
 type FormStatus = 'idle' | 'sending' | 'success' | 'error';
 
+const audiences = [
+  {
+    title: 'Construction and trades',
+    text: 'Sites that show off your projects and turn visitors into quote requests.',
+  },
+  {
+    title: 'Startups',
+    text: 'Product design and websites that help you launch, raise money and grow.',
+  },
+  {
+    title: 'Small businesses',
+    text: 'Fast, professional sites that get you found on Google and booked.',
+  },
+];
+
+// Link a project only when its public site actually loads.
+const projects: {
+  title: string;
+  description: string;
+  tags: string[];
+  href?: string;
+  linkLabel?: string;
+}[] = [
+  {
+    title: 'TryFlowly',
+    description:
+      'Live Pilates & Yoga platform connecting students with world-class instructors. Features real-time classes, instructor profiles, and seamless booking system for wellness transformation.',
+    tags: ['Web App', 'Pilates & Yoga'],
+  },
+  {
+    title: 'Dalmatian Rescue SoFL',
+    description:
+      'Compassionate animal rescue website featuring adoption process, available dogs, and community resources. Built to help every spotted heart find a loving home.',
+    tags: ['Website', 'Animal Rescue'],
+    href: 'https://www.dalmatianrescue.com/',
+    linkLabel: 'dalmatianrescue.com',
+  },
+  {
+    title: 'FosterFi',
+    description:
+      'Community platform for animal rescue organizations. Streamlines foster networks, tracks expenses, manages donations, and connects volunteers to scale rescue operations.',
+    tags: ['Web App', 'Community'],
+  },
+];
+
 export default function Home() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [contactStatus, setContactStatus] = useState<FormStatus>('idle');
-  const [bookingStatus, setBookingStatus] = useState<FormStatus>('idle');
   const contactFormRef = useRef<HTMLFormElement>(null);
-  const bookingFormRef = useRef<HTMLFormElement>(null);
-
-  const today = new Date().toISOString().split('T')[0];
+  const year = new Date().getFullYear();
 
   // Smooth scroll handler
   const handleAnchorClick = useCallback(
@@ -52,6 +94,9 @@ export default function Home() {
           name: data.name,
           email: data.email,
           company: data.company || '',
+          website: data.website || '',
+          budget: data.budget || '',
+          timeline: data.timeline || '',
           message: data.message,
         }),
       });
@@ -62,41 +107,6 @@ export default function Home() {
     } catch {
       setContactStatus('error');
       setTimeout(() => setContactStatus('idle'), 3000);
-    }
-  };
-
-  // Booking form submission
-  const handleBookingSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!bookingFormRef.current) return;
-    setBookingStatus('sending');
-
-    const formData = new FormData(bookingFormRef.current);
-    const data = Object.fromEntries(formData);
-
-    try {
-      const response = await fetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'booking',
-          name: data.name,
-          email: data.email,
-          date: data.date,
-          time: data.time,
-          message: data.message || '',
-        }),
-      });
-      if (!response.ok) throw new Error('Failed to submit');
-      setBookingStatus('success');
-      bookingFormRef.current.reset();
-      setTimeout(() => {
-        setIsModalOpen(false);
-        setBookingStatus('idle');
-      }, 2000);
-    } catch {
-      setBookingStatus('error');
-      setTimeout(() => setBookingStatus('idle'), 3000);
     }
   };
 
@@ -131,7 +141,7 @@ export default function Home() {
     );
 
     const animateElements = document.querySelectorAll(
-      '.service-card, .project-card, .process-step, .testimonial-card, .section-header'
+      '.service-card, .project-card, .process-step, .section-header'
     );
     animateElements.forEach((el) => {
       el.classList.add('fade-in');
@@ -238,7 +248,7 @@ export default function Home() {
       document.addEventListener('mousemove', onMouseMove);
 
       document
-        .querySelectorAll('a, button, .service-card, .project-card')
+        .querySelectorAll('a, button, .service-card, .project-card, .audience-card')
         .forEach((el) => {
           el.addEventListener('mouseenter', () => {
             if (cursorEl) {
@@ -288,29 +298,6 @@ export default function Home() {
       });
     }
 
-    // --- Project card hover ---
-    document.querySelectorAll('.project-card').forEach((card) => {
-      const image = card.querySelector('.project-image') as HTMLElement | null;
-      let isHovering = false;
-      card.addEventListener('mouseenter', () => {
-        isHovering = true;
-      });
-      card.addEventListener('mousemove', (e: Event) => {
-        const me = e as MouseEvent;
-        if (!isHovering || !image) return;
-        const rect = (card as HTMLElement).getBoundingClientRect();
-        const moveX = (me.clientX - rect.left - rect.width / 2) / 25;
-        const moveY = (me.clientY - rect.top - rect.height / 2) / 25;
-        if (card.classList.contains('visible')) {
-          image.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.05)`;
-        }
-      });
-      card.addEventListener('mouseleave', () => {
-        isHovering = false;
-        if (image) image.style.transform = '';
-      });
-    });
-
     // --- Process step animation ---
     const stepObserver = new IntersectionObserver(
       (entries) => {
@@ -354,34 +341,11 @@ export default function Home() {
     };
   }, []);
 
-  // Escape key to close modal
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isModalOpen) setIsModalOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [isModalOpen]);
-
-  // Body overflow for modal
-  useEffect(() => {
-    document.body.style.overflow = isModalOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isModalOpen]);
-
   // Button display helpers
   const contactBtnText: Record<FormStatus, string> = {
-    idle: 'Send Message',
+    idle: 'Get a free website audit',
     sending: 'Sending...',
-    success: 'Message Sent!',
-    error: 'Error - Please try again',
-  };
-  const bookingBtnText: Record<FormStatus, string> = {
-    idle: 'Confirm Booking',
-    sending: 'Submitting...',
-    success: 'Booking Confirmed!',
+    success: 'Request sent',
     error: 'Error - Please try again',
   };
   const statusStyle = (status: FormStatus): React.CSSProperties => {
@@ -413,7 +377,7 @@ export default function Home() {
               <a href="#work" onClick={(e) => handleAnchorClick(e, '#work')}>Work</a>
               <a href="#process" onClick={(e) => handleAnchorClick(e, '#process')}>Process</a>
               <a href="#about" onClick={(e) => handleAnchorClick(e, '#about')}>About</a>
-              <a href="#contact" className="btn-primary" onClick={(e) => handleAnchorClick(e, '#contact')}>Start a Project</a>
+              <a href="#contact" className="btn-primary" onClick={(e) => handleAnchorClick(e, '#contact')}>Get a free website audit</a>
             </div>
             <button
               className={`mobile-menu-toggle${isMobileMenuOpen ? ' active' : ''}`}
@@ -443,17 +407,77 @@ export default function Home() {
               that scale
             </h1>
             <p className="hero-subhead">
-              Partnering with ambitious startups and established companies to create
-              exceptional digital experiences that drive growth and engagement.
+              A Fort Lauderdale studio designing and building websites for South Florida contractors, startups, and small businesses.
             </p>
             <div className="hero-cta">
-              <a href="#contact" className="btn btn-primary" onClick={(e) => handleAnchorClick(e, '#contact')}>Start a Project</a>
+              <a href="#contact" className="btn btn-primary" onClick={(e) => handleAnchorClick(e, '#contact')}>Get a free website audit</a>
               <a href="#work" className="btn btn-secondary" onClick={(e) => handleAnchorClick(e, '#work')}>View Work</a>
             </div>
           </div>
         </div>
         <div className="scroll-indicator">
           <div className="mouse"></div>
+        </div>
+      </section>
+
+      <section className="polish" aria-labelledby="polish-heading">
+        <div className="container">
+          <div className="polish-block">
+            <h2 id="polish-heading" className="polish-title">Big-brand polish, built for businesses ready to grow</h2>
+            <p>
+              I&apos;ve designed digital experiences for brands like adidas and Estée Lauder. Now I bring that same level of craft to startups, construction companies and small businesses that want a website that brings in leads, not just one that looks nice.
+            </p>
+            <div className="audience-grid">
+              {audiences.map((item) => (
+                <article key={item.title} className="audience-card">
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </article>
+              ))}
+            </div>
+            <div className="audit-cta">
+              <a href="#contact" className="btn btn-primary" onClick={(e) => handleAnchorClick(e, '#contact')}>
+                Get a free website audit
+              </a>
+              <p>
+                Send me your link and I&apos;ll email you a short video showing three ways to get more leads. No calls needed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="trusted" aria-labelledby="trusted-heading">
+        <div className="container">
+          <div className="section-header">
+            <h2 id="trusted-heading" className="section-title">Trusted by brands big and small</h2>
+            <p className="section-subhead">
+              Design and development work for global names, growing startups and local businesses.
+            </p>
+          </div>
+          <ul className="logo-strip">
+            {brandLogos.map((brand) => (
+              <li key={brand.name}>
+                {brand.src ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={brand.src}
+                    alt={brand.name}
+                    className="brand-logo"
+                  />
+                ) : (
+                  <span
+                    className={`brand-wordmark${brand.wordmark.length > 16 ? ' is-compact' : ''}`}
+                  >
+                    {brand.wordmark}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="logo-caption">
+            Some of this work was done as part of in-house and agency teams.
+          </p>
         </div>
       </section>
 
@@ -520,93 +544,29 @@ export default function Home() {
             <h2 className="section-title">Featured Projects</h2>
           </div>
           <div className="projects-grid">
-            <div className="project-card">
-              <div className="project-image">
-                <div className="device-mockup">
-                  <div className="browser-frame">
-                    <div className="browser-bar">
-                      <div className="browser-dots">
-                        <span></span><span></span><span></span>
-                      </div>
-                      <div className="browser-url">tryflowly.us</div>
-                    </div>
-                    <iframe
-                      src="https://www.tryflowly.us/"
-                      className="website-preview"
-                      loading="lazy"
-                      title="TryFlowly Preview"
-                      allow="fullscreen"
-                    ></iframe>
-                  </div>
+            {projects.map((project) => (
+              <article key={project.title} className="project-card">
+                <div className="project-info">
+                  <h3>{project.title}</h3>
+                  <p>{project.description}</p>
+                  <ul className="project-tags">
+                    {project.tags.map((tag) => (
+                      <li key={tag} className="project-tag">{tag}</li>
+                    ))}
+                  </ul>
+                  {project.href && project.linkLabel ? (
+                    <a
+                      href={project.href}
+                      className="project-site-link"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {project.linkLabel}
+                    </a>
+                  ) : null}
                 </div>
-                <div className="project-overlay">
-                  <span className="project-category">Web App</span>
-                  <a href="https://www.tryflowly.us/" target="_blank" rel="noopener noreferrer" className="project-link">Visit Website →</a>
-                </div>
-              </div>
-              <div className="project-info">
-                <h3>TryFlowly</h3>
-                <p>Live Pilates &amp; Yoga platform connecting students with world-class instructors. Features real-time classes, instructor profiles, and seamless booking system for wellness transformation.</p>
-              </div>
-            </div>
-            <div className="project-card">
-              <div className="project-image">
-                <div className="device-mockup">
-                  <div className="browser-frame">
-                    <div className="browser-bar">
-                      <div className="browser-dots">
-                        <span></span><span></span><span></span>
-                      </div>
-                      <div className="browser-url">dalmatianrescue.com</div>
-                    </div>
-                    <iframe
-                      src="https://www.dalmatianrescue.com/"
-                      className="website-preview"
-                      loading="lazy"
-                      title="Dalmatian Rescue Preview"
-                      allow="fullscreen"
-                    ></iframe>
-                  </div>
-                </div>
-                <div className="project-overlay">
-                  <span className="project-category">Website</span>
-                  <a href="https://www.dalmatianrescue.com/" target="_blank" rel="noopener noreferrer" className="project-link">Visit Website →</a>
-                </div>
-              </div>
-              <div className="project-info">
-                <h3>Dalmatian Rescue SoFL</h3>
-                <p>Compassionate animal rescue website featuring adoption process, available dogs, and community resources. Built to help every spotted heart find a loving home.</p>
-              </div>
-            </div>
-            <div className="project-card">
-              <div className="project-image">
-                <div className="device-mockup">
-                  <div className="browser-frame">
-                    <div className="browser-bar">
-                      <div className="browser-dots">
-                        <span></span><span></span><span></span>
-                      </div>
-                      <div className="browser-url">fosterfi.com</div>
-                    </div>
-                    <iframe
-                      src="https://contatoheloisaroma.wixsite.com/mysite"
-                      className="website-preview"
-                      loading="lazy"
-                      title="FosterFi Preview"
-                      allow="fullscreen"
-                    ></iframe>
-                  </div>
-                </div>
-                <div className="project-overlay">
-                  <span className="project-category">Web App</span>
-                  <a href="https://contatoheloisaroma.wixsite.com/mysite" target="_blank" rel="noopener noreferrer" className="project-link">Visit Website →</a>
-                </div>
-              </div>
-              <div className="project-info">
-                <h3>FosterFi</h3>
-                <p>Community platform for animal rescue organizations. Streamlines foster networks, tracks expenses, manages donations, and connects volunteers to scale rescue operations.</p>
-              </div>
-            </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -672,89 +632,19 @@ export default function Home() {
         <div className="container">
           <div className="about-content">
             <div className="about-text">
-              <span className="section-label">About Us</span>
-              <h2 className="section-title">Why Partner With Us</h2>
+              <span className="section-label">About</span>
+              <h2 className="section-title">A boutique studio led by Heloisa</h2>
               <p className="about-description">
-                We&apos;re a team of designers, developers, and product strategists who are passionate about
-                creating digital products that make a difference. With a focus on collaboration, product
-                thinking, and measurable results, we&apos;ve helped launch 50+ products for startups and
-                established companies worldwide.
+                Modulr is a boutique studio in Fort Lauderdale led by Heloisa, a senior product designer with 8+ years in product and SaaS design. She partners with construction companies, trades, startups, and small businesses that want a website built with the same care she brings from larger brand work.
               </p>
               <p className="about-description">
-                Our approach combines deep technical expertise with strategic thinking and exceptional
-                design. We don&apos;t just build products—we help you build businesses.
+                You work directly with Heloisa, from the first email through launch. The site should bring in leads, and she replies by email.
               </p>
-              <div className="about-metrics">
-                <div className="metric">
-                  <div className="metric-number">50+</div>
-                  <div className="metric-label">Products Launched</div>
-                </div>
-                <div className="metric">
-                  <div className="metric-number">30+</div>
-                  <div className="metric-label">Global Clients</div>
-                </div>
-                <div className="metric">
-                  <div className="metric-number">8</div>
-                  <div className="metric-label">Years Experience</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials Section */}
-      <section className="testimonials">
-        <div className="container">
-          <div className="section-header">
-            <span className="section-label">Client Stories</span>
-            <h2 className="section-title">What Our Clients Say</h2>
-          </div>
-          <div className="testimonials-grid">
-            <div className="testimonial-card">
-              <div className="testimonial-quote">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.996 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.984zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-                </svg>
-              </div>
-              <p className="testimonial-text">
-                &quot;Modulr transformed our product vision into reality. Their attention to detail,
-                technical expertise, and collaborative approach made the entire process seamless.&quot;
-              </p>
-              <div className="testimonial-author">
-                <div className="author-name">Sarah Chen</div>
-                <div className="author-role">CEO, TechStart Inc.</div>
-              </div>
-            </div>
-            <div className="testimonial-card">
-              <div className="testimonial-quote">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.996 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.984zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-                </svg>
-              </div>
-              <p className="testimonial-text">
-                &quot;Working with Modulr was a game-changer. They didn&apos;t just build a website—they
-                built a digital experience that our customers love and that drives real business results.&quot;
-              </p>
-              <div className="testimonial-author">
-                <div className="author-name">Michael Rodriguez</div>
-                <div className="author-role">Founder, CommerceFlow</div>
-              </div>
-            </div>
-            <div className="testimonial-card">
-              <div className="testimonial-quote">
-                <svg viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.996 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.984zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-                </svg>
-              </div>
-              <p className="testimonial-text">
-                &quot;The team&apos;s product thinking and design expertise helped us launch faster and
-                with more confidence. Highly recommend for any ambitious product team.&quot;
-              </p>
-              <div className="testimonial-author">
-                <div className="author-name">Emily Watson</div>
-                <div className="author-role">Product Lead, InnovateCo</div>
-              </div>
+              {/*
+                Real client testimonials belong here once Heloisa has quotes she can publish.
+                Shape: { quote: string; name: string; role: string }
+                Do not add placeholder names or companies.
+              */}
             </div>
           </div>
         </div>
@@ -764,35 +654,72 @@ export default function Home() {
       <section id="contact" className="cta">
         <div className="container">
           <div className="cta-content">
-            <h2 className="cta-title">Ready to Build Something Great?</h2>
-            <p className="cta-subtitle">Let&apos;s discuss your project and explore how we can help bring your vision to life.</p>
-            <div className="cta-actions">
-              <button className="btn btn-primary" onClick={() => setIsModalOpen(true)}>Book a Call</button>
-            </div>
+            <h2 className="cta-title">Get a free website audit</h2>
+            <p className="cta-subtitle">Send me your link and I&apos;ll email you a short video showing three ways to get more leads. No calls needed.</p>
             <form ref={contactFormRef} onSubmit={handleContactSubmit} className="contact-form">
               <div className="form-row">
                 <div className="form-group">
                   <label htmlFor="name">Name</label>
-                  <input type="text" id="name" name="name" required />
+                  <input type="text" id="name" name="name" autoComplete="name" required />
                 </div>
                 <div className="form-group">
                   <label htmlFor="email">Email</label>
-                  <input type="email" id="email" name="email" required />
+                  <input type="email" id="email" name="email" autoComplete="email" required />
+                </div>
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="company">Company</label>
+                  <input type="text" id="company" name="company" autoComplete="organization" required />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="website">Website URL</label>
+                  <input
+                    type="text"
+                    id="website"
+                    name="website"
+                    inputMode="url"
+                    autoComplete="url"
+                    placeholder="https://yoursite.com"
+                    spellCheck={false}
+                    required
+                  />
+                </div>
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="budget">Budget range</label>
+                  <select id="budget" name="budget" required defaultValue="">
+                    <option value="" disabled>Select a range</option>
+                    <option value="Under $3,000">Under $3,000</option>
+                    <option value="$3,000–$7,000">$3,000–$7,000</option>
+                    <option value="$7,000–$15,000">$7,000–$15,000</option>
+                    <option value="$15,000+">$15,000+</option>
+                    <option value="Not sure yet">Not sure yet</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="timeline">Timeline</label>
+                  <select id="timeline" name="timeline" required defaultValue="">
+                    <option value="" disabled>Select a timeline</option>
+                    <option value="Ready to start">Ready to start</option>
+                    <option value="Within a month">Within a month</option>
+                    <option value="1–3 months">1–3 months</option>
+                    <option value="Just exploring">Just exploring</option>
+                  </select>
                 </div>
               </div>
               <div className="form-group">
-                <label htmlFor="company">Company</label>
-                <input type="text" id="company" name="company" />
+                <label htmlFor="message">Message</label>
+                <textarea id="message" name="message" rows={5} required placeholder="What should the audit look at?"></textarea>
               </div>
-              <div className="form-group">
-                <label htmlFor="message">Tell us about your project</label>
-                <textarea id="message" name="message" rows={5} required></textarea>
-              </div>
+              <p className="form-note">We&apos;ll reply by email. No calls needed.</p>
               <button
                 type="submit"
                 className="btn btn-primary"
                 disabled={contactStatus === 'sending'}
                 style={statusStyle(contactStatus)}
+                aria-live="polite"
               >
                 {contactBtnText[contactStatus]}
               </button>
@@ -811,7 +738,7 @@ export default function Home() {
                 <img src="/logo.svg" alt="Modulr" className="logo-icon" />
                 <span>Modulr</span>
               </a>
-              <p>Designing and building digital products that scale.</p>
+              <p>Web design and development in Fort Lauderdale.</p>
             </div>
             <div className="footer-links">
               <div className="footer-column">
@@ -830,70 +757,23 @@ export default function Home() {
               </div>
               <div className="footer-column">
                 <h4>Connect</h4>
-                <a href="#">Twitter</a>
-                <a href="#">LinkedIn</a>
-                <a href="#">Dribbble</a>
+                {socialLinks
+                  .filter((link) => link.href.startsWith('http'))
+                  .map((link) => (
+                    <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+                      {link.label}
+                    </a>
+                  ))}
                 <a href="mailto:hello@modulrus.com">Email</a>
               </div>
             </div>
           </div>
           <div className="footer-bottom">
-            <p>&copy; 2024 Modulr. All rights reserved.</p>
+            <p>&copy; {year} Modulr. All rights reserved.</p>
           </div>
         </div>
       </footer>
 
-      {/* Booking Modal */}
-      <div className={`booking-modal${isModalOpen ? ' active' : ''}`}>
-        <div className="modal-overlay" onClick={() => setIsModalOpen(false)}></div>
-        <div className="modal-content">
-          <button className="modal-close" aria-label="Close modal" onClick={() => setIsModalOpen(false)}>&times;</button>
-          <h2 className="modal-title">Book a Call</h2>
-          <p className="modal-subtitle">Select a date and time that works for you</p>
-
-          <form ref={bookingFormRef} onSubmit={handleBookingSubmit} className="booking-form">
-            <div className="form-group">
-              <label htmlFor="booking-name">Name</label>
-              <input type="text" id="booking-name" name="name" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="booking-email">Email</label>
-              <input type="email" id="booking-email" name="email" required />
-            </div>
-            <div className="form-group">
-              <label htmlFor="booking-date">Select Date</label>
-              <input type="date" id="booking-date" name="date" required min={today} />
-            </div>
-            <div className="form-group">
-              <label htmlFor="booking-time">Select Time</label>
-              <select id="booking-time" name="time" required defaultValue="">
-                <option value="" disabled>Choose a time</option>
-                <option value="09:00">9:00 AM</option>
-                <option value="10:00">10:00 AM</option>
-                <option value="11:00">11:00 AM</option>
-                <option value="12:00">12:00 PM</option>
-                <option value="13:00">1:00 PM</option>
-                <option value="14:00">2:00 PM</option>
-                <option value="15:00">3:00 PM</option>
-                <option value="16:00">4:00 PM</option>
-                <option value="17:00">5:00 PM</option>
-              </select>
-            </div>
-            <div className="form-group">
-              <label htmlFor="booking-message">Message (Optional)</label>
-              <textarea id="booking-message" name="message" rows={3}></textarea>
-            </div>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={bookingStatus === 'sending'}
-              style={statusStyle(bookingStatus)}
-            >
-              {bookingBtnText[bookingStatus]}
-            </button>
-          </form>
-        </div>
-      </div>
-    </>
+      </>
   );
 }

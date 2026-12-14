@@ -1,6 +1,6 @@
 # Modulr — Digital Product Agency Website
 
-A modern, high-end digital product agency website featuring premium design, smooth animations, and interactive elements. Built with vanilla HTML, CSS, and JavaScript.
+A Next.js site for Modulr, a Fort Lauderdale web design studio. The live site is [https://www.modulrus.com](https://www.modulrus.com).
 
 ## Features
 
@@ -46,43 +46,11 @@ You can also use the website without npm:
 - Simply open `index.html` in your web browser
 - Or use any local server (Python, PHP, etc.)
 
-## Deployment to modulrus.com
+## Deployment
 
-### GitHub Pages Setup
+The live site at [https://www.modulrus.com](https://www.modulrus.com) is this Next.js app on Vercel. `modulrus.com` redirects to `www.modulrus.com`. Do not change DNS or hosting settings from this repo. The older GitHub Pages instructions pointed the domain at the wrong place and are not how the site is served.
 
-1. **Enable GitHub Pages:**
-   - Go to your repository settings on GitHub
-   - Navigate to "Pages" in the left sidebar
-   - Under "Source", select "GitHub Actions"
-   - Save the changes
-
-2. **Domain Configuration:**
-   - The `CNAME` file is already configured with `modulrus.com` and `www.modulrus.com`
-   - In your domain registrar (where you bought modulrus.com), add these DNS records:
-     - **Type:** A
-     - **Name:** @
-     - **Value:** 185.199.108.153
-     - **Value:** 185.199.109.153
-     - **Value:** 185.199.110.153
-     - **Value:** 185.199.111.153
-   
-   - For www subdomain:
-     - **Type:** CNAME
-     - **Name:** www
-     - **Value:** lisahall1607.github.io
-
-3. **Automatic Deployment:**
-   - The GitHub Actions workflow will automatically deploy on every push to `main`
-   - Your site will be live at https://modulrus.com
-
-### Manual Deployment
-
-If you prefer to deploy manually:
-```bash
-git add .
-git commit -m "Deploy to modulrus.com"
-git push origin main
-```
+Logo files for the homepage strip go in `public/logos/`. See `public/logos/README.md`.
 
 ## Customization
 
