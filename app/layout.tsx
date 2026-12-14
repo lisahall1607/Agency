@@ -10,12 +10,22 @@ const inter = Inter({
 const title =
   'Modulr — Fort Lauderdale Web Design for Contractors, Startups & Small Businesses';
 const description =
-  'South Florida web design and development for contractors, trades, startups, and small businesses. Fort Lauderdale studio led by Heloisa. Get a free website audit by email. No calls needed.';
+  'Web design and Shopify/Wix builds for contractors, startups and small businesses in South Florida. Fort Lauderdale studio led by Heloisa. Get a free website audit by email. No calls needed.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.modulrus.com'),
   title,
   description,
+  keywords: [
+    'web design',
+    'Shopify',
+    'Wix',
+    'contractors',
+    'startups',
+    'small businesses',
+    'South Florida',
+    'Fort Lauderdale',
+  ],
   applicationName: 'Modulr',
   authors: [{ name: 'Heloisa', url: 'https://www.modulrus.com' }],
   alternates: {
