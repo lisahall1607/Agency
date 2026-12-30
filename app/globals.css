@@ -11,8 +11,22 @@
     --color-accent: #6366f1;
     --color-accent-hover: #818cf8;
     --color-accent-light: rgba(99, 102, 241, 0.1);
+    --color-accent-text: #6366f1;
     --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
     --gradient-text: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    --color-border: rgba(255, 255, 255, 0.05);
+    --color-border-strong: rgba(255, 255, 255, 0.1);
+    --color-nav-bg: rgba(10, 10, 10, 0.8);
+    --color-nav-bg-scrolled: rgba(10, 10, 10, 0.95);
+    --color-wordmark: #c8c8c8;
+    --color-grid: rgba(255, 255, 255, 0.03);
+    --color-step: rgba(255, 255, 255, 0.05);
+    --color-select-arrow: #a0a0a0;
+    --shadow-card: 0 20px 40px rgba(0, 0, 0, 0.3);
+    --shadow-card-strong: 0 24px 48px rgba(0, 0, 0, 0.4);
+    --logo-filter: none;
+    --orb-opacity: 0.3;
+    color-scheme: dark;
     
     --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     
@@ -65,9 +79,9 @@ body {
     left: 0;
     right: 0;
     z-index: 1000;
-    background: rgba(10, 10, 10, 0.8);
+    background: var(--color-nav-bg);
     backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--color-border);
     transition: var(--transition);
 }
 
@@ -98,6 +112,59 @@ body {
 .logo-icon {
     height: 48px;
     width: auto;
+    display: block;
+    filter: var(--logo-filter);
+}
+
+.nav.nav-scrolled {
+    background: var(--color-nav-bg-scrolled);
+    border-bottom-color: var(--color-border-strong);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+}
+
+.theme-toggle {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.theme-toggle:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.theme-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.theme-icon-moon {
+    display: none;
+}
+
+html[data-theme="light"] .theme-icon-sun {
+    display: none;
+}
+
+html[data-theme="light"] .theme-icon-moon {
     display: block;
 }
 
@@ -191,10 +258,10 @@ body {
         top: 100%;
         left: 0;
         right: 0;
-        background: rgba(10, 10, 10, 0.98);
+        background: var(--color-bg);
         backdrop-filter: blur(20px);
         padding: var(--spacing-md);
-        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        border-top: 1px solid var(--color-border);
         gap: var(--spacing-sm);
         max-height: 500px;
         opacity: 1;
@@ -202,7 +269,7 @@ body {
     
     .nav-links.active a {
         padding: var(--spacing-sm);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        border-bottom: 1px solid var(--color-border);
         animation: slideInDown 0.3s ease forwards;
     }
     
@@ -284,12 +351,12 @@ a.btn-primary:hover {
 .btn-secondary {
     background: var(--color-surface);
     color: var(--color-text);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--color-border-strong);
 }
 
 .btn-secondary:hover {
     background: var(--color-bg-secondary);
-    border-color: rgba(255, 255, 255, 0.2);
+    border-color: var(--color-border-strong);
     transform: translateY(-2px);
 }
 
@@ -322,7 +389,7 @@ a.btn-primary:hover {
     height: 600px;
     border-radius: 50%;
     filter: blur(80px);
-    opacity: 0.3;
+    opacity: var(--orb-opacity);
     animation: float 20s ease-in-out infinite;
     will-change: transform;
 }
@@ -360,8 +427,8 @@ a.btn-primary:hover {
     right: 0;
     bottom: 0;
     background-image: 
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        linear-gradient(var(--color-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
     background-size: 50px 50px;
     opacity: 0.5;
 }
@@ -466,7 +533,7 @@ section {
     display: inline-block;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-accent);
+    color: var(--color-accent-text);
     text-transform: uppercase;
     letter-spacing: 0.1em;
     margin-bottom: var(--spacing-sm);
@@ -498,7 +565,7 @@ section {
     background: var(--color-surface);
     padding: var(--spacing-md);
     border-radius: var(--border-radius-lg);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border);
     transition: var(--transition);
     position: relative;
     overflow: hidden;
@@ -519,7 +586,7 @@ section {
 .service-card:hover {
     transform: translateY(-4px);
     border-color: rgba(99, 102, 241, 0.3);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-card);
 }
 
 /* Prevent transform conflicts with JS animations */
@@ -536,7 +603,7 @@ section {
     width: 64px;
     height: 64px;
     margin-bottom: var(--spacing-md);
-    color: var(--color-accent);
+    color: var(--color-accent-text);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -572,7 +639,7 @@ section {
 .platform-strip {
     margin-top: var(--spacing-lg);
     padding-top: var(--spacing-lg);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid var(--color-border-strong);
     text-align: center;
 }
 
@@ -594,7 +661,7 @@ section {
 }
 
 .platform-badges li {
-    color: #c8c8c8;
+    color: var(--color-wordmark);
     font-weight: 600;
     font-size: 1rem;
     letter-spacing: 0.06em;
@@ -620,7 +687,7 @@ section {
 .project-card {
     background: var(--color-surface);
     border-radius: var(--border-radius-lg);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border);
     transition: var(--transition);
     padding: var(--spacing-md);
     display: flex;
@@ -629,7 +696,7 @@ section {
 
 .project-card:hover {
     transform: translateY(-8px);
-    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--shadow-card-strong);
 }
 
 .project-info {
@@ -662,7 +729,7 @@ section {
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-accent);
+    color: var(--color-accent-text);
     border: 1px solid rgba(99, 102, 241, 0.35);
     border-radius: 999px;
     padding: 0.3rem 0.65rem;
@@ -711,7 +778,7 @@ section {
     transform: translateX(-50%);
     font-size: 4rem;
     font-weight: 700;
-    color: rgba(255, 255, 255, 0.05);
+    color: var(--color-step);
     line-height: 1;
     z-index: 0;
 }
@@ -720,7 +787,7 @@ section {
     width: 80px;
     height: 80px;
     margin: 0 auto var(--spacing-md);
-    color: var(--color-accent);
+    color: var(--color-accent-text);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -782,7 +849,7 @@ section {
     gap: var(--spacing-md);
     margin-top: var(--spacing-lg);
     padding-top: var(--spacing-lg);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--color-border-strong);
 }
 
 .metric {
@@ -824,20 +891,20 @@ section {
     background: var(--color-surface);
     padding: var(--spacing-md);
     border-radius: var(--border-radius-lg);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border);
     transition: var(--transition);
 }
 
 .testimonial-card:hover {
     transform: translateY(-4px);
     border-color: rgba(99, 102, 241, 0.3);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-card);
 }
 
 .testimonial-quote {
     width: 32px;
     height: 32px;
-    color: var(--color-accent);
+    color: var(--color-accent-text);
     margin-bottom: var(--spacing-sm);
     opacity: 0.5;
 }
@@ -852,7 +919,7 @@ section {
 
 .testimonial-author {
     padding-top: var(--spacing-sm);
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--color-border-strong);
 }
 
 .author-name {
@@ -922,7 +989,7 @@ section {
     background: var(--color-surface);
     padding: var(--spacing-lg);
     border-radius: var(--border-radius-lg);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border);
     text-align: left;
     max-width: 600px;
     margin: 0 auto;
@@ -952,7 +1019,7 @@ section {
     width: 100%;
     padding: 0.75rem;
     background: var(--color-bg);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--border-radius);
     color: var(--color-text);
     font-family: inherit;
@@ -963,7 +1030,7 @@ section {
 .form-group select {
     cursor: pointer;
     appearance: none;
-    background-image: linear-gradient(45deg, transparent 50%, #a0a0a0 50%), linear-gradient(135deg, #a0a0a0 50%, transparent 50%);
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-select-arrow) 50%), linear-gradient(135deg, var(--color-select-arrow) 50%, transparent 50%);
     background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 12px) calc(50% - 3px);
     background-size: 6px 6px, 6px 6px;
     background-repeat: no-repeat;
@@ -1041,7 +1108,7 @@ section {
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--color-border-strong);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
     animation: modalSlideIn 0.3s ease;
 }
@@ -1077,7 +1144,7 @@ section {
 }
 
 .modal-close:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--color-border-strong);
     color: var(--color-text);
 }
 
@@ -1102,7 +1169,7 @@ section {
     width: 100%;
     padding: 0.75rem;
     background: var(--color-bg);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--color-border-strong);
     border-radius: var(--border-radius);
     color: var(--color-text);
     font-family: inherit;
@@ -1139,7 +1206,7 @@ section {
 
 .footer {
     background: var(--color-bg);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid var(--color-border);
     padding: var(--spacing-lg) 0 var(--spacing-md);
 }
 
@@ -1187,7 +1254,7 @@ section {
 .footer-bottom {
     text-align: center;
     padding-top: var(--spacing-md);
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid var(--color-border);
     color: var(--color-text-secondary);
     font-size: 0.875rem;
 }
@@ -1474,7 +1541,7 @@ section {
 
 .trusted {
     padding-top: var(--spacing-lg);
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--color-border);
 }
 
 .trusted .section-header {
@@ -1525,7 +1592,7 @@ section {
 }
 
 .brand-wordmark {
-    color: #c8c8c8;
+    color: var(--color-wordmark);
     font-weight: 600;
     font-size: 1.05rem;
     letter-spacing: 0.08em;
@@ -1591,14 +1658,14 @@ section {
     background: var(--color-surface);
     padding: var(--spacing-md);
     border-radius: var(--border-radius-lg);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--color-border);
     transition: var(--transition);
 }
 
 .audience-card:hover {
     transform: translateY(-4px);
     border-color: rgba(99, 102, 241, 0.3);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-card);
 }
 
 .audience-card h3 {
@@ -1651,7 +1718,56 @@ section {
 
 @media (max-width: 768px) {
     .nav-links.active {
-        background: #0a0a0a;
+        background: var(--color-bg);
         z-index: 2;
     }
+}
+
+/* Light theme. Dark remains the default in :root. */
+html[data-theme="light"] {
+    --color-bg: #f6f7fb;
+    --color-bg-secondary: #eef0f6;
+    --color-surface: #ffffff;
+    --color-text: #16161d;
+    --color-text-secondary: #4b5563;
+    --color-accent: #6366f1;
+    --color-accent-hover: #4f46e5;
+    --color-accent-light: rgba(99, 102, 241, 0.12);
+    --color-accent-text: #4338ca;
+    --color-border: rgba(22, 22, 29, 0.08);
+    --color-border-strong: rgba(22, 22, 29, 0.14);
+    --color-nav-bg: rgba(246, 247, 251, 0.86);
+    --color-nav-bg-scrolled: rgba(246, 247, 251, 0.96);
+    --color-wordmark: #3f3f46;
+    --color-grid: rgba(22, 22, 29, 0.06);
+    --color-step: rgba(22, 22, 29, 0.06);
+    --color-select-arrow: #4b5563;
+    --shadow-card: 0 16px 36px rgba(22, 22, 29, 0.08);
+    --shadow-card-strong: 0 18px 40px rgba(22, 22, 29, 0.1);
+    --logo-filter: invert(1);
+    --orb-opacity: 0.16;
+    color-scheme: light;
+}
+
+html[data-theme="light"] .brand-logo {
+    filter: grayscale(1) brightness(0);
+    opacity: 0.82;
+}
+
+html[data-theme="light"] .btn-secondary:hover {
+    border-color: rgba(22, 22, 29, 0.22);
+}
+
+html[data-theme="light"] .form-group input,
+html[data-theme="light"] .form-group textarea,
+html[data-theme="light"] .form-group select {
+    background-color: #ffffff;
+    border-color: rgba(22, 22, 29, 0.16);
+}
+
+html[data-theme="light"] .contact-form,
+html[data-theme="light"] .service-card,
+html[data-theme="light"] .project-card,
+html[data-theme="light"] .audience-card {
+    box-shadow: 0 1px 2px rgba(22, 22, 29, 0.04);
 }

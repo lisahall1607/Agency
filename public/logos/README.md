@@ -12,6 +12,6 @@ To replace a wordmark:
 { name: 'adidas', wordmark: 'adidas', src: '/logos/adidas.svg' }
 ```
 
-The site displays logo images in grayscale. Leave `src` empty to keep the text wordmark.
+The site displays logo images in grayscale. On the light theme they are darkened so a white-on-dark file stays readable. Leave `src` empty to keep the text wordmark.
 
 Only add files you have the rights to use.
