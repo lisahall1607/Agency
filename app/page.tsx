@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { brandLogos, socialLinks } from './brand-logos';
+import { THEME_STORAGE_KEY } from '@/lib/theme';
 
 type FormStatus = 'idle' | 'sending' | 'success' | 'error';
 
@@ -116,13 +117,7 @@ export default function Home() {
     const nav = document.querySelector('.nav') as HTMLElement | null;
     const handleNavScroll = () => {
       if (!nav) return;
-      if (window.pageYOffset > 50) {
-        nav.style.background = 'rgba(10, 10, 10, 0.95)';
-        nav.style.borderBottomColor = 'rgba(255, 255, 255, 0.1)';
-      } else {
-        nav.style.background = 'rgba(10, 10, 10, 0.8)';
-        nav.style.borderBottomColor = 'rgba(255, 255, 255, 0.05)';
-      }
+      nav.classList.toggle('nav-scrolled', window.pageYOffset > 50);
     };
 
     // --- Intersection Observer for fade-in animations ---
@@ -379,15 +374,41 @@ export default function Home() {
               <a href="#about" onClick={(e) => handleAnchorClick(e, '#about')}>About</a>
               <a href="#contact" className="btn-primary" onClick={(e) => handleAnchorClick(e, '#contact')}>Get a free website audit</a>
             </div>
-            <button
-              className={`mobile-menu-toggle${isMobileMenuOpen ? ' active' : ''}`}
-              aria-label="Toggle menu"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              <span></span>
-              <span></span>
-              <span></span>
-            </button>
+            <div className="nav-actions">
+              <button
+                type="button"
+                className="theme-toggle"
+                aria-label="Toggle light and dark theme"
+                onClick={() => {
+                  const root = document.documentElement;
+                  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+                  root.setAttribute('data-theme', next);
+                  root.style.colorScheme = next;
+                  try {
+                    localStorage.setItem(THEME_STORAGE_KEY, next);
+                  } catch {
+                    // Private mode can block storage. The theme still switches for this visit.
+                  }
+                }}
+              >
+                <svg className="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 3v1.5M12 19.5V21M4.5 12H3M21 12h-1.5M6.2 6.2l1.1 1.1M16.7 16.7l1.1 1.1M17.8 6.2l-1.1 1.1M7.3 16.7l-1.1 1.1" />
+                </svg>
+                <svg className="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                  <path d="M16.5 13.5A6.5 6.5 0 0 1 10.5 4 7 7 0 1 0 20 13.2a6.4 6.4 0 0 1-3.5.3z" />
+                </svg>
+              </button>
+              <button
+                className={`mobile-menu-toggle${isMobileMenuOpen ? ' active' : ''}`}
+                aria-label="Toggle menu"
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              >
+                <span></span>
+                <span></span>
+                <span></span>
+              </button>
+            </div>
           </div>
         </div>
       </nav>
