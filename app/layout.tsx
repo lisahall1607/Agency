@@ -1,12 +1,7 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { display, text } from './fonts';
 import { DEFAULT_THEME, themeInitScript } from '@/lib/theme';
 import './globals.css';
-
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-});
 
 const title =
   'Modulr — Fort Lauderdale Web Design for Contractors, Startups & Small Businesses';
@@ -61,7 +56,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className={inter.className} id="top">
+      <body className={`${text.variable} ${display.variable}`} id="top">
         {children}
       </body>
     </html>
