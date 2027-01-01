@@ -1,60 +1,53 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
-const HeroCanvas = dynamic(() => import('./HeroCanvas'), { ssr: false });
-
-function canUseWebGL() {
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
-  } catch {
-    return false;
-  }
-}
+const MAX_TILT = 15;
 
 export default function HeroMark() {
-  const [live, setLive] = useState(false);
-  const [ready, setReady] = useState(false);
+  const tilt = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const nav = navigator as Navigator & {
-      connection?: { saveData?: boolean };
-      deviceMemory?: number;
-    };
-    const saveData = Boolean(nav.connection?.saveData);
-    const lowPower = (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) || (navigator.hardwareConcurrency || 8) <= 2;
-    if (reduced || saveData || lowPower || !canUseWebGL()) return;
+    const node = tilt.current;
+    if (!node) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
 
-    let idleId = 0;
-    let timeoutId = 0;
-    const start = () => setLive(true);
-    const schedule = () => {
-      timeoutId = window.setTimeout(() => {
-        if (typeof window.requestIdleCallback === 'function') {
-          idleId = window.requestIdleCallback(start, { timeout: 1500 });
-        } else {
-          start();
-        }
-      }, 2200);
+    let frame = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+
+    const onMove = (event: PointerEvent) => {
+      const nx = event.clientX / window.innerWidth - 0.5;
+      const ny = event.clientY / window.innerHeight - 0.5;
+      targetX = Math.max(-MAX_TILT, Math.min(MAX_TILT, ny * -18));
+      targetY = Math.max(-MAX_TILT, Math.min(MAX_TILT, nx * 18));
     };
-    if (document.readyState === 'complete') schedule();
-    else window.addEventListener('load', schedule, { once: true });
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.07;
+      currentY += (targetY - currentY) * 0.07;
+      node.style.transform = `perspective(900px) rotateX(${currentX.toFixed(2)}deg) rotateY(${currentY.toFixed(2)}deg)`;
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    frame = window.requestAnimationFrame(tick);
 
     return () => {
-      window.removeEventListener('load', schedule);
-      if (idleId && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
-      if (timeoutId) window.clearTimeout(timeoutId);
+      window.removeEventListener('pointermove', onMove);
+      window.cancelAnimationFrame(frame);
     };
   }, []);
 
   return (
-    <div className={`hero-mark${ready ? ' is-live' : ''}`} aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.svg" alt="" className="hero-mark-fallback" width={420} height={420} />
-      {live ? <HeroCanvas onReady={() => setReady(true)} /> : null}
+    <div className="hero-mark" aria-hidden="true">
+      <div className="hero-mark-tilt" ref={tilt}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="" className="hero-mark-fallback" width={420} height={420} />
+      </div>
     </div>
   );
 }
