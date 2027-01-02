@@ -850,15 +850,6 @@ html.intro-pending body { overflow: hidden; }
   cursor: pointer;
 }
 
-html.intro-done .hero {
-  animation: hero-fade 0.2s ease both;
-}
-
-@keyframes hero-fade {
-  from { opacity: 0.01; }
-  to { opacity: 1; }
-}
-
 .site-cursor {
   display: none;
   position: fixed;
