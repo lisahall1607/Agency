@@ -118,8 +118,17 @@ export default function Home() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={brand.src}
-                    alt={brand.name}
+                    alt={`${brand.name} logo`}
                     className="brand-logo"
+                    width={brand.width}
+                    height={brand.height}
+                    decoding="async"
+                    style={
+                      {
+                        '--logo-h': `${brand.displayHeight ?? 28}px`,
+                        '--logo-h-m': `${brand.displayHeightMobile ?? 24}px`,
+                      } as React.CSSProperties
+                    }
                   />
                 ) : (
                   <span

@@ -356,9 +356,16 @@ html[data-theme="dark"] .hero-mark-tilt {
 .logo-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px 36px;
+  align-items: center;
+  gap: 22px 36px;
   list-style: none;
   margin-top: 36px;
+}
+
+.logo-strip li {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
 }
 
 .brand-wordmark {
@@ -369,7 +376,13 @@ html[data-theme="dark"] .hero-mark-tilt {
 }
 
 .brand-wordmark.is-compact { font-size: 1rem; }
-.brand-logo { height: 28px; width: auto; filter: grayscale(1) brightness(0); }
+.brand-logo {
+  height: var(--logo-h, 28px);
+  width: auto;
+  max-width: min(240px, 72vw);
+  object-fit: contain;
+  filter: grayscale(1) brightness(0);
+}
 html[data-theme="dark"] .brand-logo { filter: grayscale(1) brightness(0) invert(1); }
 .logo-caption { margin-top: 28px; font-size: 0.92rem; }
 
@@ -533,6 +546,9 @@ section, .footer, .polish, .trusted { scroll-margin-top: 88px; }
   .polish, .trusted, .services, .case-studies, .process, .about, .cta, .footer {
     padding: 72px 0;
   }
+  .logo-strip { gap: 18px 24px; }
+  .logo-strip li { min-height: 48px; }
+  .brand-logo { height: var(--logo-h-m, 24px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
