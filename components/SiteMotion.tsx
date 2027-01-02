@@ -7,12 +7,30 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { setLenis } from '@/lib/scroll';
 
+function maskLines(split: SplitText) {
+  split.lines.forEach((line) => {
+    if (line.parentElement?.classList.contains('split-mask')) return;
+    const mask = document.createElement('span');
+    mask.className = 'split-mask';
+    line.parentNode?.insertBefore(mask, line);
+    mask.appendChild(line);
+  });
+}
+
+function releaseMasks(lines: Element[]) {
+  lines.forEach((line) => {
+    const mask = line.parentElement;
+    if (mask?.classList.contains('split-mask')) mask.style.overflow = 'visible';
+  });
+}
+
 export default function SiteMotion() {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
 
     gsap.registerPlugin(ScrollTrigger, SplitText);
+    ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
 
     const lenis = new Lenis({ autoRaf: false, lerp: 0.08 });
     setLenis(lenis);
@@ -25,51 +43,75 @@ export default function SiteMotion() {
 
     const splits: SplitText[] = [];
     const desktop = window.matchMedia('(min-width: 901px)').matches;
+    const refreshTriggers = () => {
+      ScrollTrigger.refresh();
+    };
 
-    const startHero = () => {
+    let heroSplit: SplitText | null = null;
+    let heroPlayed = false;
+
+    const prepareHero = () => {
       const hero = document.querySelector<HTMLElement>('.hero-headline');
-      if (!hero) return;
-      const split = new SplitText(hero, { type: 'lines', linesClass: 'split-line' });
-      splits.push(split);
-      split.lines.forEach((line) => {
-        const mask = document.createElement('span');
-        mask.className = 'split-mask';
-        line.parentNode?.insertBefore(mask, line);
-        mask.appendChild(line);
-      });
-      gsap.from(split.lines, {
-        yPercent: 110,
-        duration: 0.9,
-        stagger: 0.1,
+      if (!hero || heroSplit) return;
+      heroSplit = new SplitText(hero, { type: 'lines', linesClass: 'split-line' });
+      splits.push(heroSplit);
+      maskLines(heroSplit);
+      gsap.set(heroSplit.lines, { yPercent: 110 });
+    };
+
+    const playHero = () => {
+      if (heroPlayed) return;
+      heroPlayed = true;
+      prepareHero();
+      if (!heroSplit) return;
+      gsap.to(heroSplit.lines, {
+        yPercent: 0,
+        duration: 0.42,
+        stagger: 0.04,
         ease: 'power3.out',
+        overwrite: true,
+        onComplete: () => {
+          if (!heroSplit) return;
+          gsap.set(heroSplit.lines, { clearProps: 'transform' });
+          releaseMasks(heroSplit.lines);
+        },
       });
     };
 
-    if (document.documentElement.classList.contains('intro-pending')) {
-      window.addEventListener('modulr:intro-done', startHero, { once: true });
-    } else {
-      startHero();
-    }
+    const introPending = document.documentElement.classList.contains('intro-pending');
+    if (introPending) prepareHero();
+    else playHero();
+
+    const onIntroDone = () => {
+      playHero();
+      requestAnimationFrame(refreshTriggers);
+    };
+    window.addEventListener('modulr:intro-done', onIntroDone);
+    window.addEventListener('load', refreshTriggers);
+    document.fonts?.ready.then(refreshTriggers).catch(() => undefined);
+    const heroFallback = window.setTimeout(() => {
+      playHero();
+      refreshTriggers();
+    }, 1400);
 
     document.querySelectorAll<HTMLElement>('[data-split]').forEach((heading) => {
       if (heading.classList.contains('hero-headline')) return;
       const split = new SplitText(heading, { type: 'lines', linesClass: 'split-line' });
       splits.push(split);
-      split.lines.forEach((line) => {
-        const mask = document.createElement('span');
-        mask.className = 'split-mask';
-        line.parentNode?.insertBefore(mask, line);
-        mask.appendChild(line);
-      });
+      maskLines(split);
       gsap.from(split.lines, {
         yPercent: 110,
-        duration: 0.8,
-        stagger: 0.08,
+        duration: 0.55,
+        stagger: 0.05,
         ease: 'power3.out',
         scrollTrigger: {
           trigger: heading,
           start: 'top 88%',
           once: true,
+        },
+        onComplete: () => {
+          gsap.set(split.lines, { clearProps: 'transform' });
+          releaseMasks(split.lines);
         },
       });
     });
@@ -198,8 +240,13 @@ export default function SiteMotion() {
             start: 'top top',
             end: () => `+=${distance() + window.innerHeight * 0.4}`,
             pin: true,
+            pinSpacing: true,
+            pinType: 'fixed',
             scrub: true,
             invalidateOnRefresh: true,
+            onToggle: (self) => {
+              pin.classList.toggle('is-pinned', self.isActive);
+            },
           },
         });
       }
@@ -226,7 +273,10 @@ export default function SiteMotion() {
           start: 'top top',
           end: '+=140%',
           pin: true,
+          pinSpacing: true,
+          pinType: 'fixed',
           scrub: true,
+          invalidateOnRefresh: true,
           onToggle: (self) => {
             process.classList.toggle('is-pinned', self.isActive);
             if (!self.isActive) restore();
@@ -288,8 +338,13 @@ export default function SiteMotion() {
     };
     document.addEventListener('click', onAnchorClick);
 
+    requestAnimationFrame(refreshTriggers);
+
     return () => {
       document.removeEventListener('click', onAnchorClick);
+      window.clearTimeout(heroFallback);
+      window.removeEventListener('modulr:intro-done', onIntroDone);
+      window.removeEventListener('load', refreshTriggers);
       window.removeEventListener('pointermove', onPreviewMoveTracked);
       window.removeEventListener('scroll', hidePreview);
       magnetCleanups.forEach((cleanup) => cleanup());

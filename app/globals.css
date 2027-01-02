@@ -29,7 +29,10 @@ html[data-theme="dark"] {
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: auto; }
+html {
+  scroll-behavior: auto;
+  overflow-x: clip;
+}
 
 body {
   background: var(--paper);
@@ -37,7 +40,7 @@ body {
   font-family: var(--font-text), ui-sans-serif, system-ui, sans-serif;
   font-weight: 400;
   line-height: 1.55;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -194,10 +197,13 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 }
 
 .hero {
+  position: relative;
+  z-index: 1;
   padding: 148px 0 72px;
   min-height: 100vh;
   display: flex;
   align-items: center;
+  background: var(--paper);
 }
 
 .hero-grid {
@@ -224,7 +230,12 @@ html[data-theme="dark"] .theme-icon-moon { display: none; }
 }
 
 .split-word { display: inline-block; }
-.split-mask { display: block; overflow: hidden; }
+.split-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
 .split-line { display: block; }
 
 .hero-subhead,
@@ -334,11 +345,14 @@ html[data-theme="dark"] .hero-mark-tilt {
 .about,
 .cta,
 .footer {
+  position: relative;
   padding: 96px 0;
 }
 
 .polish, .services, .process, .cta { background: var(--paper); }
 .trusted, .case-studies, .about, .footer { background: var(--paper-2); }
+
+.pin-spacer { background: var(--paper); }
 
 .section-label,
 .index {
@@ -484,7 +498,21 @@ html[data-theme="dark"] .hero-mark-tilt {
 html[data-theme="dark"] .brand-logo { filter: grayscale(1) brightness(0) invert(1); }
 .logo-caption { margin-top: 28px; font-size: 0.92rem; }
 
-.platform-pin { margin-top: 64px; overflow: hidden; }
+.platform-pin {
+  margin-top: 64px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.platform-pin.is-pinned,
+.process.is-pinned {
+  z-index: 20;
+  background: var(--paper);
+}
+
+@media (min-width: 901px) {
+  .process.is-pinned { min-height: 100vh; }
+}
 
 .platform-strip {
   padding-top: 28px;
@@ -823,12 +851,12 @@ html.intro-pending body { overflow: hidden; }
 }
 
 html.intro-done .hero {
-  animation: hero-wipe 0.55s ease both;
+  animation: hero-fade 0.2s ease both;
 }
 
-@keyframes hero-wipe {
-  from { clip-path: inset(0 0 100% 0); }
-  to { clip-path: inset(0 0 0 0); }
+@keyframes hero-fade {
+  from { opacity: 0.01; }
+  to { opacity: 1; }
 }
 
 .site-cursor {
