@@ -1,10 +1,10 @@
-'use client';
-
-import { useEffect, useRef, useState, useCallback } from 'react';
 import { brandLogos, socialLinks } from './brand-logos';
-import { THEME_STORAGE_KEY } from '@/lib/theme';
-
-type FormStatus = 'idle' | 'sending' | 'success' | 'error';
+import HeroMark from '@/components/HeroMark';
+import SiteMotionLoader from '@/components/SiteMotionLoader';
+import SiteHeader from '@/components/SiteHeader';
+import AuditForm from '@/components/AuditForm';
+import IntroLoader from '@/components/IntroLoader';
+import SiteCursor from '@/components/SiteCursor';
 
 const audiences = [
   {
@@ -51,413 +51,89 @@ const projects: {
   },
 ];
 
-export default function Home() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [contactStatus, setContactStatus] = useState<FormStatus>('idle');
-  const contactFormRef = useRef<HTMLFormElement>(null);
-  const year = new Date().getFullYear();
+const platforms = ['Shopify', 'Wix', 'Webflow', 'WordPress', 'Fully custom code'];
 
-  // Smooth scroll handler
-  const handleAnchorClick = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-      if (href === '#contact-form') return;
-      e.preventDefault();
-      setIsMobileMenuOpen(false);
-      if (href === '#' || href === '#top') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-      const target = document.querySelector(href);
-      if (target) {
-        const offsetTop =
-          target.getBoundingClientRect().top + window.pageYOffset - 80;
-        window.scrollTo({ top: offsetTop, behavior: 'smooth' });
-      }
-    },
-    []
+function LogoItems({ hidden }: { hidden?: boolean }) {
+  return (
+    <>
+      {brandLogos.map((brand) => (
+        <li key={`${hidden ? 'dup-' : ''}${brand.name}`} aria-hidden={hidden || undefined}>
+          {brand.src ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={brand.src}
+              alt={hidden ? '' : `${brand.name} logo`}
+              className="brand-logo"
+              width={brand.width}
+              height={brand.height}
+              decoding="async"
+              style={
+                {
+                  '--logo-h': `${brand.displayHeight ?? 28}px`,
+                  '--logo-h-m': `${brand.displayHeightMobile ?? 24}px`,
+                } as React.CSSProperties
+              }
+            />
+          ) : (
+            <span className={`brand-wordmark${brand.wordmark.length > 16 ? ' is-compact' : ''}`}>
+              {brand.wordmark}
+            </span>
+          )}
+        </li>
+      ))}
+    </>
   );
+}
 
-  // Contact form submission
-  const handleContactSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!contactFormRef.current) return;
-    setContactStatus('sending');
-
-    const formData = new FormData(contactFormRef.current);
-    const data = Object.fromEntries(formData);
-
-    try {
-      const response = await fetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'contact',
-          name: data.name,
-          email: data.email,
-          company: data.company || '',
-          website: data.website || '',
-          budget: data.budget || '',
-          timeline: data.timeline || '',
-          message: data.message,
-        }),
-      });
-      if (!response.ok) throw new Error('Failed to send');
-      setContactStatus('success');
-      contactFormRef.current.reset();
-      setTimeout(() => setContactStatus('idle'), 3000);
-    } catch {
-      setContactStatus('error');
-      setTimeout(() => setContactStatus('idle'), 3000);
-    }
-  };
-
-  // All scroll/animation/interaction effects
-  useEffect(() => {
-    // --- Navbar scroll effect ---
-    const nav = document.querySelector('.nav') as HTMLElement | null;
-    const handleNavScroll = () => {
-      if (!nav) return;
-      nav.classList.toggle('nav-scrolled', window.pageYOffset > 50);
-    };
-
-    // --- Intersection Observer for fade-in animations ---
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            setTimeout(() => {
-              (entry.target as HTMLElement).style.transitionDelay = '';
-            }, 1000);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
-    );
-
-    const animateElements = document.querySelectorAll(
-      '.service-card, .project-card, .process-step, .section-header'
-    );
-    animateElements.forEach((el) => {
-      el.classList.add('fade-in');
-      observer.observe(el);
-    });
-
-    // Stagger animations
-    document.querySelectorAll('.service-card').forEach((card, i) => {
-      (card as HTMLElement).style.transitionDelay = `${i * 0.1}s`;
-    });
-    document.querySelectorAll('.project-card').forEach((card, i) => {
-      (card as HTMLElement).style.transitionDelay = `${i * 0.1}s`;
-    });
-
-    // --- Parallax ---
-    const heroContent = document.querySelector(
-      '.hero-content'
-    ) as HTMLElement | null;
-    const gradientOrbs = document.querySelectorAll('.gradient-orb');
-    let parallaxTicking = false;
-
-    const updateParallax = () => {
-      const scrolled = window.pageYOffset;
-      const rate = scrolled * 0.5;
-      if (heroContent && scrolled < 800) {
-        heroContent.style.transform = `translateY(${rate * 0.3}px)`;
-        heroContent.style.opacity = String(Math.max(0.3, 1 - scrolled / 600));
-      } else if (heroContent) {
-        heroContent.style.opacity = '0.3';
-      }
-      if (scrolled < 1000) {
-        gradientOrbs.forEach((orb, i) => {
-          const speed = (i + 1) * 0.2;
-          (orb as HTMLElement).style.transform = `translate(${rate * speed}px, ${rate * speed * 0.5}px)`;
-        });
-      }
-      parallaxTicking = false;
-    };
-
-    const handleParallax = () => {
-      if (!parallaxTicking) {
-        window.requestAnimationFrame(updateParallax);
-        parallaxTicking = true;
-      }
-    };
-
-    // --- Scroll progress bar ---
-    const scrollProgress = document.createElement('div');
-    scrollProgress.style.cssText = `
-      position: fixed; top: 0; left: 0; width: 0%;
-      height: 2px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
-      z-index: 10000; transition: width 0.1s ease;
-    `;
-    document.body.appendChild(scrollProgress);
-
-    let progressTicking = false;
-    const updateProgress = () => {
-      const total =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-      scrollProgress.style.width =
-        Math.min(100, (window.pageYOffset / total) * 100) + '%';
-      progressTicking = false;
-    };
-    const handleProgress = () => {
-      if (!progressTicking) {
-        window.requestAnimationFrame(updateProgress);
-        progressTicking = true;
-      }
-    };
-
-    // --- Hero headline animation ---
-    const heroHeadline = document.querySelector(
-      '.hero-headline'
-    ) as HTMLElement | null;
-    if (heroHeadline) {
-      heroHeadline.style.opacity = '0';
-      heroHeadline.style.transform = 'translateY(20px)';
-      setTimeout(() => {
-        heroHeadline.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
-        heroHeadline.style.opacity = '1';
-        heroHeadline.style.transform = 'translateY(0)';
-      }, 300);
-    }
-
-    // --- Custom cursor (desktop) ---
-    let cursorEl: HTMLDivElement | null = null;
-    if (window.innerWidth > 768) {
-      cursorEl = document.createElement('div');
-      cursorEl.style.cssText = `
-        width: 20px; height: 20px; border: 2px solid rgba(99, 102, 241, 0.5);
-        border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999;
-        transition: transform 0.1s ease; display: none;
-      `;
-      document.body.appendChild(cursorEl);
-
-      const onMouseMove = (e: MouseEvent) => {
-        if (cursorEl) {
-          cursorEl.style.display = 'block';
-          cursorEl.style.left = e.clientX - 10 + 'px';
-          cursorEl.style.top = e.clientY - 10 + 'px';
-        }
-      };
-      document.addEventListener('mousemove', onMouseMove);
-
-      document
-        .querySelectorAll('a, button, .service-card, .project-card, .audience-card')
-        .forEach((el) => {
-          el.addEventListener('mouseenter', () => {
-            if (cursorEl) {
-              cursorEl.style.transform = 'scale(1.5)';
-              cursorEl.style.borderColor = 'rgba(99, 102, 241, 0.8)';
-            }
-          });
-          el.addEventListener('mouseleave', () => {
-            if (cursorEl) {
-              cursorEl.style.transform = 'scale(1)';
-              cursorEl.style.borderColor = 'rgba(99, 102, 241, 0.5)';
-            }
-          });
-        });
-    }
-
-    // --- Service card 3D hover (desktop) ---
-    if (window.innerWidth > 768) {
-      document.querySelectorAll('.service-card').forEach((card) => {
-        let isHovering = false;
-        let animDone = false;
-        const interval = setInterval(() => {
-          if (card.classList.contains('visible')) {
-            setTimeout(() => {
-              animDone = true;
-              clearInterval(interval);
-            }, 800);
-          }
-        }, 100);
-
-        card.addEventListener('mouseenter', () => {
-          isHovering = true;
-        });
-        card.addEventListener('mousemove', (e: Event) => {
-          const me = e as MouseEvent;
-          if (!isHovering || !animDone) return;
-          const rect = (card as HTMLElement).getBoundingClientRect();
-          const rotateX =
-            (me.clientY - rect.top - rect.height / 2) / 15;
-          const rotateY = (rect.width / 2 - (me.clientX - rect.left)) / 15;
-          (card as HTMLElement).style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
-        });
-        card.addEventListener('mouseleave', () => {
-          isHovering = false;
-          (card as HTMLElement).style.transform = '';
-        });
-      });
-    }
-
-    // --- Process step animation ---
-    const stepObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const icon = entry.target.querySelector(
-              '.step-icon'
-            ) as HTMLElement | null;
-            if (icon) icon.style.animation = 'scaleIn 0.6s ease';
-          }
-        });
-      },
-      { threshold: 0.5 }
-    );
-    document.querySelectorAll('.process-step').forEach((s) => stepObserver.observe(s));
-
-    // --- Event listeners ---
-    window.addEventListener('scroll', handleNavScroll);
-    window.addEventListener('scroll', handleParallax);
-    window.addEventListener('scroll', handleProgress);
-
-    // --- Console easter egg ---
-    console.log(
-      '%c\uD83D\uDC4B Hello! Interested in working together?',
-      'font-size: 16px; color: #6366f1; font-weight: bold;'
-    );
-    console.log(
-      '%cGet in touch: hello@modulrus.com',
-      'font-size: 12px; color: #a0a0a0;'
-    );
-
-    // Cleanup
-    return () => {
-      window.removeEventListener('scroll', handleNavScroll);
-      window.removeEventListener('scroll', handleParallax);
-      window.removeEventListener('scroll', handleProgress);
-      observer.disconnect();
-      stepObserver.disconnect();
-      scrollProgress.remove();
-      cursorEl?.remove();
-    };
-  }, []);
-
-  // Button display helpers
-  const contactBtnText: Record<FormStatus, string> = {
-    idle: 'Get a free website audit',
-    sending: 'Sending...',
-    success: 'Request sent',
-    error: 'Error - Please try again',
-  };
-  const statusStyle = (status: FormStatus): React.CSSProperties => {
-    if (status === 'success')
-      return { background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)' };
-    if (status === 'error')
-      return { background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)' };
-    return {};
-  };
+export default function Home() {
+  const year = new Date().getFullYear();
+  const firstRow = brandLogos.slice(0, 5);
+  const secondRow = brandLogos.slice(5);
 
   return (
     <>
-      {/* Navigation */}
-      <nav className="nav">
-        <div className="container">
-          <div className="nav-content">
-            <a
-              href="#top"
-              className="logo"
-              aria-label="Scroll to top"
-              onClick={(e) => handleAnchorClick(e, '#top')}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.svg" alt="Modulr" className="logo-icon" />
-              <span>Modulr</span>
-            </a>
-            <div className={`nav-links${isMobileMenuOpen ? ' active' : ''}`}>
-              <a href="#services" onClick={(e) => handleAnchorClick(e, '#services')}>Services</a>
-              <a href="#work" onClick={(e) => handleAnchorClick(e, '#work')}>Work</a>
-              <a href="#process" onClick={(e) => handleAnchorClick(e, '#process')}>Process</a>
-              <a href="#about" onClick={(e) => handleAnchorClick(e, '#about')}>About</a>
-              <a href="#contact" className="btn-primary" onClick={(e) => handleAnchorClick(e, '#contact')}>Get a free website audit</a>
-            </div>
-            <div className="nav-actions">
-              <button
-                type="button"
-                className="theme-toggle"
-                aria-label="Toggle light and dark theme"
-                onClick={() => {
-                  const root = document.documentElement;
-                  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-                  root.setAttribute('data-theme', next);
-                  root.style.colorScheme = next;
-                  try {
-                    localStorage.setItem(THEME_STORAGE_KEY, next);
-                  } catch {
-                    // Private mode can block storage. The theme still switches for this visit.
-                  }
-                }}
-              >
-                <svg className="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 3v1.5M12 19.5V21M4.5 12H3M21 12h-1.5M6.2 6.2l1.1 1.1M16.7 16.7l1.1 1.1M17.8 6.2l-1.1 1.1M7.3 16.7l-1.1 1.1" />
-                </svg>
-                <svg className="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-                  <path d="M16.5 13.5A6.5 6.5 0 0 1 10.5 4 7 7 0 1 0 20 13.2a6.4 6.4 0 0 1-3.5.3z" />
-                </svg>
-              </button>
-              <button
-                className={`mobile-menu-toggle${isMobileMenuOpen ? ' active' : ''}`}
-                aria-label="Toggle menu"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              >
-                <span></span>
-                <span></span>
-                <span></span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <IntroLoader />
+      <SiteCursor />
+      <SiteMotionLoader />
+      <SiteHeader />
 
-      {/* Hero Section */}
+      <main>
       <section className="hero">
-        <div className="hero-background">
-          <div className="gradient-orb orb-1"></div>
-          <div className="gradient-orb orb-2"></div>
-          <div className="grid-overlay"></div>
-        </div>
-        <div className="container">
+        <div className="container hero-grid">
           <div className="hero-content">
-            <h1 className="hero-headline">
-              We design &amp; build<br />
-              <span className="gradient-text">digital products</span><br />
-              that scale
+            <h1 className="hero-headline" data-split>
+              We design &amp; build digital products that scale
             </h1>
             <p className="hero-subhead">
               A Fort Lauderdale studio designing and building websites for South Florida contractors, startups, and small businesses.
             </p>
             <div className="hero-cta">
-              <a href="#contact" className="btn btn-primary" onClick={(e) => handleAnchorClick(e, '#contact')}>Get a free website audit</a>
-              <a href="#work" className="btn btn-secondary" onClick={(e) => handleAnchorClick(e, '#work')}>View Work</a>
+              <a href="#contact" className="text-link">Get a free website audit</a>
+              <a href="#work" className="text-link text-link-quiet">View Work</a>
             </div>
           </div>
-        </div>
-        <div className="scroll-indicator">
-          <div className="mouse"></div>
+          <HeroMark />
         </div>
       </section>
 
       <section className="polish" aria-labelledby="polish-heading">
         <div className="container">
           <div className="polish-block">
-            <h2 id="polish-heading" className="polish-title">Big-brand polish, built for businesses ready to grow</h2>
+            <h2 id="polish-heading" className="polish-title" data-split>Big-brand polish, built for businesses ready to grow</h2>
             <p>
               I&apos;ve designed digital experiences for brands like adidas and Estée Lauder. Now I bring that same level of craft to startups, construction companies and small businesses that want a website that brings in leads, not just one that looks nice.
             </p>
-            <div className="audience-grid">
-              {audiences.map((item) => (
-                <article key={item.title} className="audience-card">
+            <div className="audience-list">
+              {audiences.map((item, index) => (
+                <article key={item.title} className="audience-row" data-reveal>
+                  <span className="index">0{index + 1}</span>
                   <h3>{item.title}</h3>
                   <p>{item.text}</p>
                 </article>
               ))}
             </div>
             <div className="audit-cta">
-              <a href="#contact" className="btn btn-primary" onClick={(e) => handleAnchorClick(e, '#contact')}>
+              <a href="#contact" className="text-link">
                 Get a free website audit
               </a>
               <p>
@@ -471,109 +147,138 @@ export default function Home() {
       <section className="trusted" aria-labelledby="trusted-heading">
         <div className="container">
           <div className="section-header">
-            <h2 id="trusted-heading" className="section-title">Trusted by brands big and small</h2>
+            <h2 id="trusted-heading" className="section-title" data-split>Trusted by brands big and small</h2>
             <p className="section-subhead">
               Design and development work for global names, growing startups and local businesses.
             </p>
           </div>
-          <ul className="logo-strip">
-            {brandLogos.map((brand) => (
-              <li key={brand.name}>
+        </div>
+        <div className="logo-marquee" aria-label="Client logos">
+          <ul className="logo-strip logo-marquee-row">
+            <LogoItems />
+            <LogoItems hidden />
+          </ul>
+          <ul className="logo-strip logo-marquee-row is-reverse" aria-hidden="true">
+            {[...secondRow, ...firstRow].map((brand) => (
+              <li key={`rev-${brand.name}`}>
                 {brand.src ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={brand.src}
-                    alt={brand.name}
+                    alt={`${brand.name} logo`}
                     className="brand-logo"
+                    width={brand.width}
+                    height={brand.height}
+                    decoding="async"
+                    style={
+                      {
+                        '--logo-h': `${brand.displayHeight ?? 28}px`,
+                        '--logo-h-m': `${brand.displayHeightMobile ?? 24}px`,
+                      } as React.CSSProperties
+                    }
                   />
                 ) : (
-                  <span
-                    className={`brand-wordmark${brand.wordmark.length > 16 ? ' is-compact' : ''}`}
-                  >
+                  <span className={`brand-wordmark${brand.wordmark.length > 16 ? ' is-compact' : ''}`}>
+                    {brand.wordmark}
+                  </span>
+                )}
+              </li>
+            ))}
+            {[...secondRow, ...firstRow].map((brand) => (
+              <li key={`rev-dup-${brand.name}`} aria-hidden="true">
+                {brand.src ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={brand.src}
+                    alt=""
+                    className="brand-logo"
+                    width={brand.width}
+                    height={brand.height}
+                    decoding="async"
+                    style={
+                      {
+                        '--logo-h': `${brand.displayHeight ?? 28}px`,
+                        '--logo-h-m': `${brand.displayHeightMobile ?? 24}px`,
+                      } as React.CSSProperties
+                    }
+                  />
+                ) : (
+                  <span className={`brand-wordmark${brand.wordmark.length > 16 ? ' is-compact' : ''}`}>
                     {brand.wordmark}
                   </span>
                 )}
               </li>
             ))}
           </ul>
+        </div>
+        <div className="container">
           <p className="logo-caption">
             Some of this work was done as part of in-house and agency teams.
           </p>
         </div>
       </section>
 
-      {/* Services Section */}
       <section id="services" className="services">
         <div className="container">
           <div className="section-header">
             <span className="section-label">What We Do</span>
-            <h2 className="section-title">Services</h2>
+            <h2 className="section-title" data-split>Services</h2>
           </div>
-          <div className="services-grid">
-            <div className="service-card">
-              <div className="service-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <rect x="2" y="3" width="20" height="14" rx="2" />
-                  <line x1="8" y1="21" x2="16" y2="21" />
-                  <line x1="12" y1="17" x2="12" y2="21" />
-                </svg>
-              </div>
+          <div className="service-list">
+            <article className="service-row" data-reveal>
+              <span className="index">01</span>
               <h3>Website Design &amp; Development</h3>
               <p>Custom websites that combine stunning design with high-performance engineering. From landing pages to complex web applications.</p>
-            </div>
-            <div className="service-card">
-              <div className="service-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <rect x="5" y="2" width="14" height="20" rx="2" />
-                  <line x1="12" y1="18" x2="12" y2="18.01" />
-                </svg>
-              </div>
+            </article>
+            <article className="service-row" data-reveal>
+              <span className="index">02</span>
               <h3>Web &amp; Mobile App Development</h3>
               <p>Native and cross-platform mobile applications, plus progressive web apps. Built for scale, performance, and user delight.</p>
-            </div>
-            <div className="service-card">
-              <div className="service-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                  <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                  <line x1="12" y1="22.08" x2="12" y2="12" />
-                </svg>
-              </div>
+            </article>
+            <article className="service-row" data-reveal>
+              <span className="index">03</span>
               <h3>Product Strategy &amp; UX Research</h3>
               <p>Data-driven product strategy and user research to ensure your product solves real problems and delivers measurable results.</p>
-            </div>
-            <div className="service-card">
-              <div className="service-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <line x1="9" y1="3" x2="9" y2="21" />
-                  <line x1="3" y1="9" x2="21" y2="9" />
-                </svg>
-              </div>
+            </article>
+            <article className="service-row" data-reveal>
+              <span className="index">04</span>
               <h3>Design Systems &amp; UI Engineering</h3>
               <p>Comprehensive design systems and component libraries that ensure consistency, speed up development, and scale with your team.</p>
-            </div>
+            </article>
           </div>
+        </div>
+        <div className="platform-pin">
           <div className="platform-strip">
-            <p className="platform-lead">We build on the platform that fits you</p>
-            <ul className="platform-badges">
-              <li>Shopify</li>
-              <li>Wix</li>
-              <li>Webflow</li>
-              <li>WordPress</li>
-              <li>Fully custom code</li>
-            </ul>
-            <p className="platform-note">After launch, you can edit your own site.</p>
+            <div className="container">
+              <p className="platform-lead">We build on the platform that fits you</p>
+              <ul className="platform-badges">
+                <li>Shopify</li>
+                <li>Wix</li>
+                <li>Webflow</li>
+                <li>WordPress</li>
+                <li>Fully custom code</li>
+              </ul>
+            </div>
+            <div className="platform-track">
+              {platforms.map((platform, index) => (
+                <article key={platform} className="platform-card" data-reveal>
+                  <span className="index">0{index + 1}</span>
+                  <h3>{platform}</h3>
+                </article>
+              ))}
+            </div>
+            <div className="container">
+              <p className="platform-note">After launch, you can edit your own site.</p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Case Studies Section */}
       <section id="work" className="case-studies">
         <div className="container">
           <div className="section-header">
             <span className="section-label">Our Work</span>
-            <h2 className="section-title">Featured Projects</h2>
+            <h2 className="section-title" data-split>Featured Projects</h2>
           </div>
           <div className="projects-grid">
             {projects.map((project) => (
@@ -603,69 +308,44 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Process Section */}
       <section id="process" className="process">
-        <div className="container">
+        <div className="container process-sticky">
           <div className="section-header">
             <span className="section-label">How We Work</span>
-            <h2 className="section-title">Our Process</h2>
+            <h2 className="section-title" data-split>Our Process</h2>
           </div>
-          <div className="process-steps">
-            <div className="process-step">
-              <div className="step-number">01</div>
-              <div className="step-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="M21 21l-4.35-4.35" />
-                </svg>
-              </div>
+          <div className="process-progress" aria-hidden="true"><span /></div>
+          <div className="process-list">
+            <article className="process-row" data-reveal>
+              <span className="index">01</span>
               <h3>Research &amp; Discovery</h3>
               <p>We start by understanding your business goals, target audience, and market landscape to identify opportunities and define the project scope.</p>
-            </div>
-            <div className="process-step">
-              <div className="step-number">02</div>
-              <div className="step-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                  <path d="M2 17l10 5 10-5" />
-                  <path d="M2 12l10 5 10-5" />
-                </svg>
-              </div>
+            </article>
+            <article className="process-row" data-reveal>
+              <span className="index">02</span>
               <h3>Strategy &amp; Planning</h3>
               <p>We develop user journeys, information architecture, and a comprehensive product strategy that aligns with your business objectives and user needs.</p>
-            </div>
-            <div className="process-step">
-              <div className="step-number">03</div>
-              <div className="step-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                </svg>
-              </div>
+            </article>
+            <article className="process-row" data-reveal>
+              <span className="index">03</span>
               <h3>Design &amp; Prototyping</h3>
               <p>We create beautiful, intuitive interfaces and build interactive prototypes to validate design concepts and gather feedback before development begins.</p>
-            </div>
-            <div className="process-step">
-              <div className="step-number">04</div>
-              <div className="step-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <polyline points="16 18 22 12 16 6" />
-                  <polyline points="8 6 2 12 8 18" />
-                </svg>
-              </div>
+            </article>
+            <article className="process-row" data-reveal>
+              <span className="index">04</span>
               <h3>Development &amp; Launch</h3>
               <p>We build your product using modern technologies and best practices, then launch it with ongoing support to ensure success and scalability.</p>
-            </div>
+            </article>
           </div>
         </div>
       </section>
 
-      {/* About Section */}
       <section id="about" className="about">
         <div className="container">
           <div className="about-content">
             <div className="about-text">
               <span className="section-label">About</span>
-              <h2 className="section-title">A boutique studio led by Heloisa</h2>
+              <h2 className="section-title" data-split>A boutique studio led by Heloisa</h2>
               <p className="about-description">
                 Modulr is a boutique studio in Fort Lauderdale led by Heloisa, a senior product designer with 8+ years in product and SaaS design. She partners with construction companies, trades, startups, and small businesses that want a website built with the same care she brings from larger brand work.
               </p>
@@ -682,113 +362,57 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA Section */}
       <section id="contact" className="cta">
         <div className="container">
           <div className="cta-content">
-            <h2 className="cta-title">Get a free website audit</h2>
+            <h2 className="cta-title" data-split>Get a free website audit</h2>
             <p className="cta-subtitle">Send me your link and I&apos;ll email you a short video showing three ways to get more leads. No calls needed.</p>
-            <form ref={contactFormRef} onSubmit={handleContactSubmit} className="contact-form">
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="name">Name</label>
-                  <input type="text" id="name" name="name" autoComplete="name" required />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="email">Email</label>
-                  <input type="email" id="email" name="email" autoComplete="email" required />
-                </div>
-              </div>
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="company">Company</label>
-                  <input type="text" id="company" name="company" autoComplete="organization" required />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="website">Website URL</label>
-                  <input
-                    type="text"
-                    id="website"
-                    name="website"
-                    inputMode="url"
-                    autoComplete="url"
-                    placeholder="https://yoursite.com"
-                    spellCheck={false}
-                    required
-                  />
-                </div>
-              </div>
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="budget">Budget range</label>
-                  <select id="budget" name="budget" required defaultValue="">
-                    <option value="" disabled>Select a range</option>
-                    <option value="Under $3,000">Under $3,000</option>
-                    <option value="$3,000–$7,000">$3,000–$7,000</option>
-                    <option value="$7,000–$15,000">$7,000–$15,000</option>
-                    <option value="$15,000+">$15,000+</option>
-                    <option value="Not sure yet">Not sure yet</option>
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="timeline">Timeline</label>
-                  <select id="timeline" name="timeline" required defaultValue="">
-                    <option value="" disabled>Select a timeline</option>
-                    <option value="Ready to start">Ready to start</option>
-                    <option value="Within a month">Within a month</option>
-                    <option value="1–3 months">1–3 months</option>
-                    <option value="Just exploring">Just exploring</option>
-                  </select>
-                </div>
-              </div>
-              <div className="form-group">
-                <label htmlFor="message">Message</label>
-                <textarea id="message" name="message" rows={5} required placeholder="What should the audit look at?"></textarea>
-              </div>
-              <p className="form-note">We&apos;ll reply by email. No calls needed.</p>
-              <button
-                type="submit"
-                className="btn btn-primary"
-                disabled={contactStatus === 'sending'}
-                style={statusStyle(contactStatus)}
-                aria-live="polite"
-              >
-                {contactBtnText[contactStatus]}
-              </button>
-            </form>
+            <AuditForm />
           </div>
         </div>
       </section>
+      </main>
 
-      {/* Footer */}
+      <div className="work-preview" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="" />
+        <strong></strong>
+        <span></span>
+      </div>
+
       <footer className="footer">
         <div className="container">
+          <p className="footer-wordmark" aria-hidden="true">
+            {'Modulr'.split('').map((letter, index) => (
+              <span key={`${letter}-${index}`}>{letter}</span>
+            ))}
+          </p>
           <div className="footer-content">
             <div className="footer-brand">
-              <a href="#top" className="logo" aria-label="Scroll to top" onClick={(e) => handleAnchorClick(e, '#top')}>
+              <a href="#top" className="logo" aria-label="Modulr, scroll to top">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.svg" alt="Modulr" className="logo-icon" />
+                <img src="/logo.svg" alt="" className="logo-icon" />
                 <span>Modulr</span>
               </a>
               <p>Web design and development in Fort Lauderdale.</p>
             </div>
             <div className="footer-links">
               <div className="footer-column">
-                <h4>Services</h4>
-                <a href="#services" onClick={(e) => handleAnchorClick(e, '#services')}>Web Development</a>
-                <a href="#services" onClick={(e) => handleAnchorClick(e, '#services')}>Mobile Apps</a>
-                <a href="#services" onClick={(e) => handleAnchorClick(e, '#services')}>Product Strategy</a>
-                <a href="#services" onClick={(e) => handleAnchorClick(e, '#services')}>Design Systems</a>
+                <h3>Services</h3>
+                <a href="#services">Web Development</a>
+                <a href="#services">Mobile Apps</a>
+                <a href="#services">Product Strategy</a>
+                <a href="#services">Design Systems</a>
               </div>
               <div className="footer-column">
-                <h4>Company</h4>
-                <a href="#about" onClick={(e) => handleAnchorClick(e, '#about')}>About</a>
-                <a href="#work" onClick={(e) => handleAnchorClick(e, '#work')}>Work</a>
-                <a href="#process" onClick={(e) => handleAnchorClick(e, '#process')}>Process</a>
-                <a href="#contact" onClick={(e) => handleAnchorClick(e, '#contact')}>Contact</a>
+                <h3>Company</h3>
+                <a href="#about">About</a>
+                <a href="#work">Work</a>
+                <a href="#process">Process</a>
+                <a href="#contact">Contact</a>
               </div>
               <div className="footer-column">
-                <h4>Connect</h4>
+                <h3>Connect</h3>
                 {socialLinks
                   .filter((link) => link.href.startsWith('http'))
                   .map((link) => (
@@ -802,10 +426,10 @@ export default function Home() {
           </div>
           <div className="footer-bottom">
             <p>&copy; {year} Modulr. All rights reserved.</p>
+            <a href="#top" className="back-to-top">Back to top</a>
           </div>
         </div>
       </footer>
-
-      </>
+    </>
   );
 }
