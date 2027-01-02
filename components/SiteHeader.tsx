@@ -3,27 +3,75 @@
 import { useEffect, useState } from 'react';
 import { THEME_STORAGE_KEY } from '@/lib/theme';
 
+function applyTheme(next: 'light' | 'dark') {
+  const root = document.documentElement;
+  root.setAttribute('data-theme', next);
+  root.style.colorScheme = next;
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    // Private mode can block storage. The theme still switches for this visit.
+  }
+}
+
 export default function SiteHeader() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const nav = document.querySelector('.nav');
+    if (!nav) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lastY = window.scrollY;
+
     const handleNavScroll = () => {
-      if (!nav) return;
-      nav.classList.toggle('nav-scrolled', window.pageYOffset > 50);
+      const y = window.scrollY;
+      nav.classList.toggle('nav-scrolled', y > 48);
+      if (!reduced && !isMobileMenuOpen) {
+        const goingDown = y > lastY && y > 120;
+        nav.classList.toggle('nav-hidden', goingDown);
+      } else {
+        nav.classList.remove('nav-hidden');
+      }
+      lastY = y;
     };
+
     handleNavScroll();
     window.addEventListener('scroll', handleNavScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleNavScroll);
-  }, []);
+  }, [isMobileMenuOpen]);
 
   const closeMenu = () => setIsMobileMenuOpen(false);
+
+  const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const root = document.documentElement;
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const startViewTransition = (
+      document as Document & {
+        startViewTransition?: (update: () => void) => { finished: Promise<void> };
+      }
+    ).startViewTransition;
+
+    if (!reduced && typeof startViewTransition === 'function') {
+      const rect = event.currentTarget.getBoundingClientRect();
+      root.style.setProperty('--theme-x', `${rect.left + rect.width / 2}px`);
+      root.style.setProperty('--theme-y', `${rect.top + rect.height / 2}px`);
+      root.classList.add('theme-animating');
+      const transition = startViewTransition.call(document, () => applyTheme(next));
+      transition.finished.finally(() => root.classList.remove('theme-animating'));
+      return;
+    }
+
+    root.classList.add('theme-fading');
+    applyTheme(next);
+    window.setTimeout(() => root.classList.remove('theme-fading'), 280);
+  };
 
   return (
     <nav className="nav">
       <div className="container">
         <div className="nav-content">
-          <a href="#top" className="logo" aria-label="Scroll to top" onClick={closeMenu}>
+          <a href="#top" className="logo" aria-label="Modulr, scroll to top" onClick={closeMenu}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.svg" alt="" className="logo-icon" />
             <span>Modulr</span>
@@ -40,17 +88,7 @@ export default function SiteHeader() {
               type="button"
               className="theme-toggle"
               aria-label="Toggle light and dark theme"
-              onClick={() => {
-                const root = document.documentElement;
-                const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-                root.setAttribute('data-theme', next);
-                root.style.colorScheme = next;
-                try {
-                  localStorage.setItem(THEME_STORAGE_KEY, next);
-                } catch {
-                  // Private mode can block storage. The theme still switches for this visit.
-                }
-              }}
+              onClick={toggleTheme}
             >
               <svg className="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
                 <circle cx="12" cy="12" r="4" />

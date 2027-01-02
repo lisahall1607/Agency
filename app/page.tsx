@@ -3,6 +3,8 @@ import HeroMark from '@/components/HeroMark';
 import SiteMotionLoader from '@/components/SiteMotionLoader';
 import SiteHeader from '@/components/SiteHeader';
 import AuditForm from '@/components/AuditForm';
+import IntroLoader from '@/components/IntroLoader';
+import SiteCursor from '@/components/SiteCursor';
 
 const audiences = [
   {
@@ -49,14 +51,53 @@ const projects: {
   },
 ];
 
+const platforms = ['Shopify', 'Wix', 'Webflow', 'WordPress', 'Fully custom code'];
+
+function LogoItems({ hidden }: { hidden?: boolean }) {
+  return (
+    <>
+      {brandLogos.map((brand) => (
+        <li key={`${hidden ? 'dup-' : ''}${brand.name}`} aria-hidden={hidden || undefined}>
+          {brand.src ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={brand.src}
+              alt={hidden ? '' : `${brand.name} logo`}
+              className="brand-logo"
+              width={brand.width}
+              height={brand.height}
+              decoding="async"
+              style={
+                {
+                  '--logo-h': `${brand.displayHeight ?? 28}px`,
+                  '--logo-h-m': `${brand.displayHeightMobile ?? 24}px`,
+                } as React.CSSProperties
+              }
+            />
+          ) : (
+            <span className={`brand-wordmark${brand.wordmark.length > 16 ? ' is-compact' : ''}`}>
+              {brand.wordmark}
+            </span>
+          )}
+        </li>
+      ))}
+    </>
+  );
+}
+
 export default function Home() {
   const year = new Date().getFullYear();
+  const firstRow = brandLogos.slice(0, 5);
+  const secondRow = brandLogos.slice(5);
 
   return (
     <>
+      <IntroLoader />
+      <SiteCursor />
       <SiteMotionLoader />
       <SiteHeader />
 
+      <main>
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-content">
@@ -111,9 +152,15 @@ export default function Home() {
               Design and development work for global names, growing startups and local businesses.
             </p>
           </div>
-          <ul className="logo-strip">
-            {brandLogos.map((brand) => (
-              <li key={brand.name}>
+        </div>
+        <div className="logo-marquee" aria-label="Client logos">
+          <ul className="logo-strip logo-marquee-row">
+            <LogoItems />
+            <LogoItems hidden />
+          </ul>
+          <ul className="logo-strip logo-marquee-row is-reverse" aria-hidden="true">
+            {[...secondRow, ...firstRow].map((brand) => (
+              <li key={`rev-${brand.name}`}>
                 {brand.src ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -131,15 +178,40 @@ export default function Home() {
                     }
                   />
                 ) : (
-                  <span
-                    className={`brand-wordmark${brand.wordmark.length > 16 ? ' is-compact' : ''}`}
-                  >
+                  <span className={`brand-wordmark${brand.wordmark.length > 16 ? ' is-compact' : ''}`}>
+                    {brand.wordmark}
+                  </span>
+                )}
+              </li>
+            ))}
+            {[...secondRow, ...firstRow].map((brand) => (
+              <li key={`rev-dup-${brand.name}`} aria-hidden="true">
+                {brand.src ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={brand.src}
+                    alt=""
+                    className="brand-logo"
+                    width={brand.width}
+                    height={brand.height}
+                    decoding="async"
+                    style={
+                      {
+                        '--logo-h': `${brand.displayHeight ?? 28}px`,
+                        '--logo-h-m': `${brand.displayHeightMobile ?? 24}px`,
+                      } as React.CSSProperties
+                    }
+                  />
+                ) : (
+                  <span className={`brand-wordmark${brand.wordmark.length > 16 ? ' is-compact' : ''}`}>
                     {brand.wordmark}
                   </span>
                 )}
               </li>
             ))}
           </ul>
+        </div>
+        <div className="container">
           <p className="logo-caption">
             Some of this work was done as part of in-house and agency teams.
           </p>
@@ -174,16 +246,30 @@ export default function Home() {
               <p>Comprehensive design systems and component libraries that ensure consistency, speed up development, and scale with your team.</p>
             </article>
           </div>
+        </div>
+        <div className="platform-pin">
           <div className="platform-strip">
-            <p className="platform-lead">We build on the platform that fits you</p>
-            <ul className="platform-badges">
-              <li>Shopify</li>
-              <li>Wix</li>
-              <li>Webflow</li>
-              <li>WordPress</li>
-              <li>Fully custom code</li>
-            </ul>
-            <p className="platform-note">After launch, you can edit your own site.</p>
+            <div className="container">
+              <p className="platform-lead">We build on the platform that fits you</p>
+              <ul className="platform-badges">
+                <li>Shopify</li>
+                <li>Wix</li>
+                <li>Webflow</li>
+                <li>WordPress</li>
+                <li>Fully custom code</li>
+              </ul>
+            </div>
+            <div className="platform-track">
+              {platforms.map((platform, index) => (
+                <article key={platform} className="platform-card" data-reveal>
+                  <span className="index">0{index + 1}</span>
+                  <h3>{platform}</h3>
+                </article>
+              ))}
+            </div>
+            <div className="container">
+              <p className="platform-note">After launch, you can edit your own site.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -196,7 +282,7 @@ export default function Home() {
           </div>
           <div className="projects-grid">
             {projects.map((project) => (
-              <article key={project.title} className="project-card" data-reveal>
+              <article key={project.title} className="project-card">
                 <div className="project-info">
                   <h3>{project.title}</h3>
                   <p>{project.description}</p>
@@ -223,11 +309,12 @@ export default function Home() {
       </section>
 
       <section id="process" className="process">
-        <div className="container">
+        <div className="container process-sticky">
           <div className="section-header">
             <span className="section-label">How We Work</span>
             <h2 className="section-title" data-split>Our Process</h2>
           </div>
+          <div className="process-progress" aria-hidden="true"><span /></div>
           <div className="process-list">
             <article className="process-row" data-reveal>
               <span className="index">01</span>
@@ -284,12 +371,25 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </main>
+
+      <div className="work-preview" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="" />
+        <strong></strong>
+        <span></span>
+      </div>
 
       <footer className="footer">
         <div className="container">
+          <p className="footer-wordmark" aria-hidden="true">
+            {'Modulr'.split('').map((letter, index) => (
+              <span key={`${letter}-${index}`}>{letter}</span>
+            ))}
+          </p>
           <div className="footer-content">
             <div className="footer-brand">
-              <a href="#top" className="logo" aria-label="Scroll to top">
+              <a href="#top" className="logo" aria-label="Modulr, scroll to top">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/logo.svg" alt="" className="logo-icon" />
                 <span>Modulr</span>
@@ -326,6 +426,7 @@ export default function Home() {
           </div>
           <div className="footer-bottom">
             <p>&copy; {year} Modulr. All rights reserved.</p>
+            <a href="#top" className="back-to-top">Back to top</a>
           </div>
         </div>
       </footer>

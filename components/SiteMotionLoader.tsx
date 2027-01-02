@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 const SiteMotion = dynamic(() => import('./SiteMotion'), { ssr: false });
 
+
 export default function SiteMotionLoader() {
   const [ready, setReady] = useState(false);
 

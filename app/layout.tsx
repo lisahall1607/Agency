@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { display, text } from './fonts';
 import { DEFAULT_THEME, themeInitScript } from '@/lib/theme';
+import { introInitScript } from '@/lib/intro';
 import './globals.css';
 
 const title =
@@ -55,6 +56,7 @@ export default function RootLayout({
     <html lang="en" data-theme={DEFAULT_THEME} style={{ colorScheme: DEFAULT_THEME }} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introInitScript }} />
       </head>
       <body className={`${text.variable} ${display.variable}`} id="top">
         {children}
